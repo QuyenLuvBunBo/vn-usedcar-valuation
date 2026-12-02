@@ -1,0 +1,390 @@
+final-test: rows=10, review=5 (50.00%)
+C:\Users\admin\AppData\Local\Temp\tmptgsjet_p\output\anomaly_labels_test.csv
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       1 | unparseable 0
+  price_vnd          filled       1 | unparseable 0
+  engine_capacity    filled       1 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       1 | not ISO 8601      0 | unparseable 0
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 0 | duplicate source_url 0
+
+PROBLEMS: 0
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       0 | unparseable 0
+  price_vnd          filled       1 | unparseable 0
+  engine_capacity    filled       0 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       0 | not ISO 8601      0 | unparseable 0
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 0 | duplicate source_url 0
+
+PROBLEMS: 0
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       1 | unparseable 0
+  price_vnd          filled       1 | unparseable 0
+  engine_capacity    filled       1 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       1 | not ISO 8601      1 | unparseable 0
+    example: ['10/2026']
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 0 | duplicate source_url 0
+
+PROBLEMS: 1
+master.csv: 2 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       2 | unparseable 0
+  mileage_km         filled       2 | unparseable 0
+  price_vnd          filled       2 | unparseable 0
+  engine_capacity    filled       2 | unparseable 0
+  seats              filled       2 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       2 | not ISO 8601      0 | unparseable 0
+  scraped_at         filled       2 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 1 | empty listing_id 0 | duplicate source_url 1
+
+PROBLEMS: 1
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       1 | unparseable 0
+  price_vnd          filled       1 | unparseable 0
+  engine_capacity    filled       1 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       1 | not ISO 8601      0 | unparseable 0
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     1  ['Xang']
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 0 | duplicate source_url 0
+
+PROBLEMS: 1
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       1 | unparseable 0
+  price_vnd          filled       1 | unparseable 0
+  engine_capacity    filled       1 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       1 | not ISO 8601      0 | unparseable 0
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 1 | duplicate source_url 0
+
+PROBLEMS: 1
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       1 | unparseable 0
+  price_vnd          filled       1 | unparseable 0
+  engine_capacity    filled       1 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       1 | not ISO 8601      0 | unparseable 1
+    example: ['2026-13-45']
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 0 | duplicate source_url 0
+
+PROBLEMS: 1
+master.csv: 1 rows x 24 columns
+
+--- numeric columns (parse or empty) ---
+  manufacture_year   filled       1 | unparseable 0
+  mileage_km         filled       1 | unparseable 0
+  price_vnd          filled       1 | unparseable 1
+  engine_capacity    filled       1 | unparseable 0
+  seats              filled       1 | unparseable 0
+
+--- date columns (ISO 8601 or empty) ---
+  listing_date       filled       1 | not ISO 8601      0 | unparseable 0
+  scraped_at         filled       1 | not ISO 8601      0 | unparseable 0
+
+--- categorical columns (inside the contract enum) ---
+  transmission       outside enum     0
+  fuel_type          outside enum     0
+  origin             outside enum     0
+  body_type          outside enum     0
+  seller_type        outside enum     0
+  price_status       outside enum     0
+  tier               outside enum     0
+
+--- keys ---
+  duplicate listing_id 0 | empty listing_id 0 | duplicate source_url 0
+
+PROBLEMS: 1
+test_calibration_controls_joint_review_rate_and_ties_are_explicit (test_anomaly.AnomalyTests.test_calibration_controls_joint_review_rate_and_ties_are_explicit) ... ok
+test_delta_direction_intervals_boundaries_and_suspicious_intersection (test_anomaly.AnomalyTests.test_delta_direction_intervals_boundaries_and_suspicious_intersection) ... ok
+test_duplicate_and_cross_partition_keys_rejected (test_anomaly.AnomalyTests.test_duplicate_and_cross_partition_keys_rejected) ... ok
+test_features_never_include_prices_ids_or_predictions (test_anomaly.AnomalyTests.test_features_never_include_prices_ids_or_predictions) ... ok
+test_final_application_never_fits_or_recalibrates (test_anomaly.AnomalyTests.test_final_application_never_fits_or_recalibrates) ... ok
+test_frozen_test_uses_fixed_thresholds_instead_of_its_own_percentiles (test_anomaly.AnomalyTests.test_frozen_test_uses_fixed_thresholds_instead_of_its_own_percentiles) ... ok
+test_invalid_predictions_or_quantiles_rejected (test_anomaly.AnomalyTests.test_invalid_predictions_or_quantiles_rejected) ... ok
+test_median_baseline_fallbacks_use_train_only (test_anomaly.AnomalyTests.test_median_baseline_fallbacks_use_train_only) ... ok
+test_missing_quantiles_leave_interval_labels_unavailable (test_anomaly.AnomalyTests.test_missing_quantiles_leave_interval_labels_unavailable) ... ok
+test_predictions_join_by_id_instead_of_row_order (test_anomaly.AnomalyTests.test_predictions_join_by_id_instead_of_row_order) ... ok
+test_preprocessor_learns_only_training_categories_and_handles_unseen (test_anomaly.AnomalyTests.test_preprocessor_learns_only_training_categories_and_handles_unseen) ... ok
+test_test_gate_before_any_input_read (test_anomaly.AnomalyTests.test_test_gate_before_any_input_read) ... ok
+test_train_target_changes_do_not_change_isolation_model (test_anomaly.AnomalyTests.test_train_target_changes_do_not_change_isolation_model) ... ok
+test_a_clean_row_has_no_problems (test_audit_master.CleanFileTests.test_a_clean_row_has_no_problems) ... ok
+test_empty_optional_columns_are_allowed (test_audit_master.CleanFileTests.test_empty_optional_columns_are_allowed) ... ok
+test_a_date_that_is_not_iso_8601 (test_audit_master.DetectsProblemsTests.test_a_date_that_is_not_iso_8601) ... ok
+test_a_duplicated_listing_id (test_audit_master.DetectsProblemsTests.test_a_duplicated_listing_id) ... ok
+test_a_value_outside_the_enum (test_audit_master.DetectsProblemsTests.test_a_value_outside_the_enum) ... ok
+test_an_empty_listing_id (test_audit_master.DetectsProblemsTests.test_an_empty_listing_id) ... ok
+test_an_impossible_date (test_audit_master.DetectsProblemsTests.test_an_impossible_date) ... ok
+test_text_in_a_numeric_column (test_audit_master.DetectsProblemsTests.test_text_in_a_numeric_column) ... ok
+test_delta_is_baseline_minus_without (test_build_features.AblateTablesTests.test_delta_is_baseline_minus_without) ... ok
+test_dropping_everything_is_reported_not_crashed (test_build_features.AblateTablesTests.test_dropping_everything_is_reported_not_crashed) ... ok
+test_one_row_per_group_and_a_baseline (test_build_features.AblateTablesTests.test_one_row_per_group_and_a_baseline) ... ok
+test_every_group_is_non_empty (test_build_features.AblationGroupTests.test_every_group_is_non_empty) ... ok
+test_the_groups_cover_the_feature_columns_exactly_once (test_build_features.AblationGroupTests.test_the_groups_cover_the_feature_columns_exactly_once) ... ok
+test_text_becomes_category_and_numbers_stay_numeric (test_build_features.AsFeaturesTests.test_text_becomes_category_and_numbers_stay_numeric) ... ok
+test_a_thin_brand_is_dropped_rather_than_shown (test_eda.MileageAndDepreciationTests.test_a_thin_brand_is_dropped_rather_than_shown) ... ok
+test_deciles_report_the_median_price_of_each_band (test_eda.MileageAndDepreciationTests.test_deciles_report_the_median_price_of_each_band) ... ok
+test_depreciation_is_measured_between_the_two_age_bands (test_eda.MileageAndDepreciationTests.test_depreciation_is_measured_between_the_two_age_bands) ... ok
+test_a_platform_alone_in_its_group_is_ignored (test_eda.PlatformGapTests.test_a_platform_alone_in_its_group_is_ignored) ... ok
+test_the_cheaper_platform_gets_a_ratio_below_one (test_eda.PlatformGapTests.test_the_cheaper_platform_gets_a_ratio_below_one) ... ok
+test_brands_and_years_keep_only_well_populated_rows (test_eda.PriceOverviewTests.test_brands_and_years_keep_only_well_populated_rows) ... ok
+test_median_p10_p90_and_share (test_eda.PriceOverviewTests.test_median_p10_p90_and_share) ... ok
+test_an_empty_column_is_skipped_rather_than_dividing_by_zero (test_eda.SummaryStatsTests.test_an_empty_column_is_skipped_rather_than_dividing_by_zero) ... ok
+test_count_median_and_missing_rate (test_eda.SummaryStatsTests.test_count_median_and_missing_rate) ... ok
+test_age_order_and_unknown (test_features.FeatureTests.test_age_order_and_unknown) ... ok
+test_all_missing_numeric_rejected (test_features.FeatureTests.test_all_missing_numeric_rejected) ... ok
+test_current_missingness_independent_from_imputed_history (test_features.FeatureTests.test_current_missingness_independent_from_imputed_history) ... ok
+test_description_reports_actual_mode_and_fold_audit (test_features.FeatureTests.test_description_reports_actual_mode_and_fold_audit) ... ok
+test_duplicate_group_never_crosses_fold (test_features.FeatureTests.test_duplicate_group_never_crosses_fold) ... ok
+test_encoder_rejects_absent_or_blank_groups (test_features.FeatureTests.test_encoder_rejects_absent_or_blank_groups) ... ok
+test_flags_do_not_invent_history_from_count (test_features.FeatureTests.test_flags_do_not_invent_history_from_count) ... ok
+test_heldout_targets_cannot_change_their_own_encodings (test_features.FeatureTests.test_heldout_targets_cannot_change_their_own_encodings) ... ok
+test_integer_group_optimization_preserves_fold_assignments (test_features.FeatureTests.test_integer_group_optimization_preserves_fold_assignments) ... ok
+test_internal_unknown_uses_fold_mean_not_full_mean (test_features.FeatureTests.test_internal_unknown_uses_fold_mean_not_full_mean) ... ok
+test_joblib_roundtrip (test_features.FeatureTests.test_joblib_roundtrip) ... ok
+test_join_rejects_duplicate_or_missing_listing (test_features.FeatureTests.test_join_rejects_duplicate_or_missing_listing) ... ok
+test_join_uses_listing_id_not_position (test_features.FeatureTests.test_join_uses_listing_id_not_position) ... ok
+test_metadata_records_basename_not_path (test_features.FeatureTests.test_metadata_records_basename_not_path) ... ok
+test_minimal_variant (test_features.FeatureTests.test_minimal_variant) ... ok
+test_missing_required_column_and_infinity_rejected (test_features.FeatureTests.test_missing_required_column_and_infinity_rejected) ... ok
+test_onehot_cutoff_40_vs_41 (test_features.FeatureTests.test_onehot_cutoff_40_vs_41) ... ok
+test_pair_keys_do_not_collide_on_separator (test_features.FeatureTests.test_pair_keys_do_not_collide_on_separator) ... ok
+test_per_column_flags_and_count_validation (test_features.FeatureTests.test_per_column_flags_and_count_validation) ... ok
+test_price_stats_excluded_by_default (test_features.FeatureTests.test_price_stats_excluded_by_default) ... ok
+test_price_stats_explicit_opt_in (test_features.FeatureTests.test_price_stats_explicit_opt_in) ... ok
+test_price_stats_opt_in_drops_missing_indicators (test_features.FeatureTests.test_price_stats_opt_in_drops_missing_indicators) ... ok
+test_series_target_alignment_enforced (test_features.FeatureTests.test_series_target_alignment_enforced) ... ok
+test_sklearn_clone_and_model_pipeline (test_features.FeatureTests.test_sklearn_clone_and_model_pipeline) ... ok
+test_smoothing_formula (test_features.FeatureTests.test_smoothing_formula) ... ok
+test_source_hash_normalizes_only_source_newlines (test_features.FeatureTests.test_source_hash_normalizes_only_source_newlines) ... ok
+test_target_and_ids_are_not_features (test_features.FeatureTests.test_target_and_ids_are_not_features) ... ok
+test_transform_does_not_learn_validation_categories_or_stats (test_features.FeatureTests.test_transform_does_not_learn_validation_categories_or_stats) ... ok
+test_unknown_onehot_zero_and_frequency_zero (test_features.FeatureTests.test_unknown_onehot_zero_and_frequency_zero) ... ok
+test_unseen_pair_gets_global_training_mean (test_features.FeatureTests.test_unseen_pair_gets_global_training_mean) ... ok
+test_a_single_row_keeps_its_own_group (test_fuzzy_dedupe.BookkeepingTests.test_a_single_row_keeps_its_own_group) ... ok
+test_fuzzy_never_increases_the_group_count (test_fuzzy_dedupe.BookkeepingTests.test_fuzzy_never_increases_the_group_count) ... ok
+test_stats_agree_with_the_assigned_ids (test_fuzzy_dedupe.BookkeepingTests.test_stats_agree_with_the_assigned_ids) ... ok
+test_a_grade_of_the_same_shape_merges (test_fuzzy_dedupe.MergeOnEvidenceTests.test_a_grade_of_the_same_shape_merges) ... ok
+test_a_moved_odometer_inside_the_tolerance_merges (test_fuzzy_dedupe.MergeOnEvidenceTests.test_a_moved_odometer_inside_the_tolerance_merges) ... ok
+test_a_repost_with_a_lower_price_still_merges (test_fuzzy_dedupe.MergeOnEvidenceTests.test_a_repost_with_a_lower_price_still_merges) ... ok
+test_a_different_engine_does_not_merge (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_different_engine_does_not_merge) ... ok
+test_a_different_grade_does_not_merge (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_different_grade_does_not_merge) ... ok
+test_a_different_province_is_outside_the_block (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_different_province_is_outside_the_block) ... ok
+test_a_different_seat_count_does_not_merge (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_different_seat_count_does_not_merge) ... ok
+test_a_different_year_is_outside_the_block (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_different_year_is_outside_the_block) ... ok
+test_a_far_apart_odometer_does_not_merge (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_far_apart_odometer_does_not_merge) ... ok
+test_a_missing_odometer_is_not_evidence (test_fuzzy_dedupe.RefuseOnContradictionTests.test_a_missing_odometer_is_not_evidence) ... ok
+test_an_empty_grade_is_not_evidence (test_fuzzy_dedupe.RefuseOnContradictionTests.test_an_empty_grade_is_not_evidence) ... ok
+test_blank_and_unknown_both_count_as_missing (test_missing.AuditTests.test_blank_and_unknown_both_count_as_missing) ... ok
+test_rate_is_per_platform_not_average (test_missing.AuditTests.test_rate_is_per_platform_not_average) ... ok
+test_an_observed_value_is_never_overwritten (test_missing.CategoricalModeTests.test_an_observed_value_is_never_overwritten) ... ok
+test_empty_train_fills_nothing (test_missing.CategoricalModeTests.test_empty_train_fills_nothing) ... ok
+test_thin_group_falls_back_to_the_brand (test_missing.CategoricalModeTests.test_thin_group_falls_back_to_the_brand) ... ok
+test_train_never_sees_the_validation_answer (test_missing.CategoricalModeTests.test_train_never_sees_the_validation_answer) ... ok
+test_unknown_is_replaced_but_flagged (test_missing.CategoricalModeTests.test_unknown_is_replaced_but_flagged) ... ok
+test_a_blank_odometer_takes_its_own_age_band (test_missing.MedianByAgeTests.test_a_blank_odometer_takes_its_own_age_band) ... ok
+test_an_observed_odometer_is_kept (test_missing.MedianByAgeTests.test_an_observed_odometer_is_kept) ... ok
+test_bands_are_learned_separately (test_missing.MedianByAgeTests.test_bands_are_learned_separately) ... ok
+test_never_filled_with_zero (test_missing.MedianByAgeTests.test_never_filled_with_zero) ... ok
+test_thin_band_falls_back_to_the_global_median (test_missing.MedianByAgeTests.test_thin_band_falls_back_to_the_global_median) ... ok
+test_a_model_absent_from_train_takes_the_global_median (test_missing.MedianByGroupTests.test_a_model_absent_from_train_takes_the_global_median) ... ok
+test_a_thin_model_is_not_learned (test_missing.MedianByGroupTests.test_a_thin_model_is_not_learned) ... ok
+test_the_median_is_learned_per_model (test_missing.MedianByGroupTests.test_the_median_is_learned_per_model) ... ok
+test_a_common_model_keeps_its_own_group (test_missing.ModelGroupTests.test_a_common_model_keeps_its_own_group) ... ok
+test_a_thin_model_becomes_other_and_keeps_its_raw_name (test_missing.ModelGroupTests.test_a_thin_model_becomes_other_and_keeps_its_raw_name) ... ok
+test_an_empty_model_is_other (test_missing.ModelGroupTests.test_an_empty_model_is_other) ... ok
+test_rare_values_are_fitted_on_train_only (test_missing.RareCardinalityTests.test_rare_values_are_fitted_on_train_only) ... ok
+test_a_badge_without_a_displacement_is_left_alone (test_missing.SeatsAndEngineTests.test_a_badge_without_a_displacement_is_left_alone) ... ok
+test_an_existing_displacement_is_kept (test_missing.SeatsAndEngineTests.test_an_existing_displacement_is_kept) ... ok
+test_engine_is_read_from_the_trim_badge (test_missing.SeatsAndEngineTests.test_engine_is_read_from_the_trim_badge) ... ok
+test_no_seats_evidence_leaves_the_cell_empty (test_missing.SeatsAndEngineTests.test_no_seats_evidence_leaves_the_cell_empty) ... ok
+test_seats_come_from_the_brand_model_mapping (test_missing.SeatsAndEngineTests.test_seats_come_from_the_brand_model_mapping) ... ok
+test_a_clean_table_passes (test_model_gate.CleanTableTests.test_a_clean_table_passes) ... ok
+test_ids_are_a_note_not_a_problem (test_model_gate.CleanTableTests.test_ids_are_a_note_not_a_problem) ... ok
+test_a_price_text_column_is_rejected (test_model_gate.ForbiddenColumnTests.test_a_price_text_column_is_rejected) ... ok
+test_a_review_flag_column_is_rejected (test_model_gate.ForbiddenColumnTests.test_a_review_flag_column_is_rejected) ... ok
+test_a_table_without_the_target_is_rejected (test_model_gate.MissingTargetTests.test_a_table_without_the_target_is_rejected) ... ok
+test_a_drifting_column_set_is_reported (test_model_gate.PartitionTests.test_a_drifting_column_set_is_reported) ... ok
+test_a_group_in_two_partitions_is_reported (test_model_gate.PartitionTests.test_a_group_in_two_partitions_is_reported) ... ok
+test_a_legitimate_numeric_feature_is_not_flagged (test_model_gate.TargetCopyTests.test_a_legitimate_numeric_feature_is_not_flagged) ... ok
+test_a_renamed_copy_of_the_target_is_caught (test_model_gate.TargetCopyTests.test_a_renamed_copy_of_the_target_is_caught) ... ok
+test_a_decoration_is_not_a_brand (test_normalize.BrandTests.test_a_decoration_is_not_a_brand) ... ok
+test_bold_letters_and_spacing_are_normalized (test_normalize.BrandTests.test_bold_letters_and_spacing_are_normalized) ... ok
+test_the_explicit_table_is_consulted_before_the_learned_map (test_normalize.BrandTests.test_the_explicit_table_is_consulted_before_the_learned_map) ... ok
+test_the_explicit_table_wins_over_the_common_spelling (test_normalize.BrandTests.test_the_explicit_table_wins_over_the_common_spelling) ... ok
+test_the_train_vote_picks_the_common_spelling (test_normalize.BrandTests.test_the_train_vote_picks_the_common_spelling) ... ok
+test_every_row_is_kept_or_counted_once (test_normalize.CohortAccountingTests.test_every_row_is_kept_or_counted_once) ... ok
+test_the_table_reports_the_cutoffs_it_used (test_normalize.CohortAccountingTests.test_the_table_reports_the_cutoffs_it_used) ... ok
+test_a_missing_mileage_is_imputable_so_it_stays (test_normalize.CohortRuleTests.test_a_missing_mileage_is_imputable_so_it_stays) ... ok
+test_a_trillion_range_price_is_a_unit_error_not_luxury (test_normalize.CohortRuleTests.test_a_trillion_range_price_is_a_unit_error_not_luxury) ... ok
+test_a_typo_year_is_out_of_scope (test_normalize.CohortRuleTests.test_a_typo_year_is_out_of_scope) ... ok
+test_a_usable_row_has_no_reason (test_normalize.CohortRuleTests.test_a_usable_row_has_no_reason) ... ok
+test_missing_price (test_normalize.CohortRuleTests.test_missing_price) ... ok
+test_price_floor (test_normalize.CohortRuleTests.test_price_floor) ... ok
+test_the_luxury_ceiling_is_shared_with_build_master (test_normalize.CohortRuleTests.test_the_luxury_ceiling_is_shared_with_build_master) ... ok
+test_a_760_seat_car_is_blanked_and_a_16_seat_van_is_not (test_normalize.ImplausibleNumberTests.test_a_760_seat_car_is_blanked_and_a_16_seat_van_is_not) ... ok
+test_a_real_displacement_survives (test_normalize.ImplausibleNumberTests.test_a_real_displacement_survives) ... ok
+test_a_zero_displacement_is_blanked_too (test_normalize.ImplausibleNumberTests.test_a_zero_displacement_is_blanked_too) ... ok
+test_an_engine_capacity_that_is_a_year_is_blanked (test_normalize.ImplausibleNumberTests.test_an_engine_capacity_that_is_a_year_is_blanked) ... ok
+test_the_row_itself_is_never_dropped (test_normalize.ImplausibleNumberTests.test_the_row_itself_is_never_dropped) ... ok
+test_a_spelling_seen_only_outside_train_is_left_alone (test_normalize.ModelTests.test_a_spelling_seen_only_outside_train_is_left_alone) ... ok
+test_alias_report_finds_the_variants (test_normalize.ModelTests.test_alias_report_finds_the_variants) ... ok
+test_spellings_of_one_model_collapse (test_normalize.ModelTests.test_spellings_of_one_model_collapse) ... ok
+test_a_genuine_carmudi_body_type_is_left_alone (test_normalize.TemplateDefaultTests.test_a_genuine_carmudi_body_type_is_left_alone) ... ok
+test_another_source_may_really_sell_a_coupe (test_normalize.TemplateDefaultTests.test_another_source_may_really_sell_a_coupe) ... ok
+test_carmudi_coupe_becomes_unknown (test_normalize.TemplateDefaultTests.test_carmudi_coupe_becomes_unknown) ... ok
+test_the_listing_itself_is_kept (test_normalize.TemplateDefaultTests.test_the_listing_itself_is_kept) ... ok
+test_fuel_and_origin (test_parsing.NormalizerTests.test_fuel_and_origin) ... ok
+test_transmission (test_parsing.NormalizerTests.test_transmission) ... ok
+test_empty_and_junk (test_parsing.ParseKmTextTests.test_empty_and_junk) ... ok
+test_k_is_one_thousand_string (test_parsing.ParseKmTextTests.test_k_is_one_thousand_string) ... ok
+test_km_is_not_a_thousand (test_parsing.ParseKmTextTests.test_km_is_not_a_thousand) ... ok
+test_plain_thousands_separator (test_parsing.ParseKmTextTests.test_plain_thousands_separator) ... ok
+test_van_is_ten_thousand (test_parsing.ParseKmTextTests.test_van_is_ten_thousand) ... ok
+test_van_with_a_thousand_tail (test_parsing.ParseKmTextTests.test_van_with_a_thousand_tail) ... ok
+test_million_and_billion (test_parsing.ParseVndPriceTests.test_million_and_billion) ... ok
+test_negotiable_is_not_a_number (test_parsing.ParseVndPriceTests.test_negotiable_is_not_a_number) ... ok
+test_first_plausible_year (test_parsing.ParseYearTextTests.test_first_plausible_year) ... ok
+test_no_year (test_parsing.ParseYearTextTests.test_no_year) ... ok
+test_low_reading_on_a_new_car_is_normal (test_quality_flags.MileageFlagTests.test_low_reading_on_a_new_car_is_normal) ... ok
+test_low_reading_on_an_old_car (test_quality_flags.MileageFlagTests.test_low_reading_on_an_old_car) ... ok
+test_over_one_million_km (test_quality_flags.MileageFlagTests.test_over_one_million_km) ... ok
+test_a_real_supercar_is_a_separate_segment_not_an_error (test_quality_flags.PriceFlagTests.test_a_real_supercar_is_a_separate_segment_not_an_error) ... ok
+test_a_unit_error_is_flagged_high_not_luxury (test_quality_flags.PriceFlagTests.test_a_unit_error_is_flagged_high_not_luxury) ... ok
+test_below_thirty_million_is_a_low_review_candidate (test_quality_flags.PriceFlagTests.test_below_thirty_million_is_a_low_review_candidate) ... ok
+test_missing_price_is_its_own_flag (test_quality_flags.PriceFlagTests.test_missing_price_is_its_own_flag) ... ok
+test_normal_price_has_no_price_flag (test_quality_flags.PriceFlagTests.test_normal_price_has_no_price_flag) ... ok
+test_the_high_ceiling_sits_above_the_segment_ceiling (test_quality_flags.PriceFlagTests.test_the_high_ceiling_sits_above_the_segment_ceiling) ... ok
+test_missing_year (test_quality_flags.YearFlagTests.test_missing_year) ... ok
+test_out_of_scope_year (test_quality_flags.YearFlagTests.test_out_of_scope_year) ... ok
+test_three_groups_give_one_partition_each (test_split.AssignSplitsTests.test_three_groups_give_one_partition_each) ... ok
+test_groups_by_duplicate_group_id (test_split.GroupRowsTests.test_groups_by_duplicate_group_id) ... ok
+test_missing_group_id_becomes_its_own_group (test_split.GroupRowsTests.test_missing_group_id_becomes_its_own_group) ... ok
+test_a_different_seed_changes_the_assignment (test_split.SplitIntegrityTests.test_a_different_seed_changes_the_assignment) ... ok
+test_deterministic_for_the_same_seed (test_split.SplitIntegrityTests.test_deterministic_for_the_same_seed) ... ok
+test_every_row_is_placed_exactly_once (test_split.SplitIntegrityTests.test_every_row_is_placed_exactly_once) ... ok
+test_no_group_crosses_partitions (test_split.SplitIntegrityTests.test_no_group_crosses_partitions) ... ok
+test_ratios_are_close (test_split.SplitIntegrityTests.test_ratios_are_close) ... ok
+test_deciles_are_assigned_by_price (test_split.StratificationTests.test_deciles_are_assigned_by_price) ... ok
+test_price_strata_are_balanced_across_partitions (test_split.StratificationTests.test_price_strata_are_balanced_across_partitions) ... ok
+test_rows_without_price_are_set_aside (test_split.UnlabelledTests.test_rows_without_price_are_set_aside) ... ok
+
+----------------------------------------------------------------------
+Ran 173 tests in 5.024s
+
+OK

@@ -1,0 +1,107 @@
+{
+  "status": "provisional_validation_only",
+  "baseline_commit_before_changes": "ef3c4bf8047c6edbd496dfc6b26008d5d52f41f3",
+  "implementation_sha256": "fae8c4cd580c4b628a2100b687c3e7bcca429bc19ed78bf061c0a32e6b0a86c9",
+  "note": "No implementation commit/push claimed; base commit is a local reference, not publication evidence.",
+  "snapshot_dimensions": {
+    "train": [
+      70244,
+      26
+    ],
+    "val": [
+      14964,
+      26
+    ]
+  },
+  "snapshot_hashes": {
+    "train_cohort_imputed.csv": "8c6138495676c4dcf308b09bac30f34c807fd8011b02eefc1bbfc0ac0dd07427",
+    "val_cohort_imputed.csv": "fb534f2d6421ca9952312dc8f574988280df5452076d37f5284fd9a302d41da0"
+  },
+  "drive_reference_checksums_available": false,
+  "frozen_file_metadata_unchanged": true,
+  "existing_tracked_files_unchanged": true,
+  "real_test_partition_parsed_or_evaluated": false,
+  "validation_rows": 14964,
+  "review_rows": 448,
+  "review_rate": 0.029938519112536754,
+  "delta_label_counts": {
+    "Fair": 14738,
+    "Overpriced": 114,
+    "Bargain": 112
+  },
+  "thresholds": {
+    "delta_lower_threshold": -0.565,
+    "delta_upper_threshold": 3.411764705882353,
+    "isolation_review_threshold": 0.33097219357076224,
+    "isolation_top_1pct_threshold": 0.33193365618683635,
+    "calibration_quantile": 0.9848,
+    "validation_review_rate": 0.029938519112536754,
+    "target_review_rate": 0.03,
+    "comparison": "strictly_greater",
+    "score_direction": "higher_is_more_anomalous: -IsolationForest.score_samples",
+    "review_rule": "delta < lower OR delta > upper OR isolation_score > isolation_review_threshold",
+    "delta_tail_rule": "equal nominal tail probabilities; asymmetric numeric bounds because delta is bounded below by -1",
+    "top_1pct_rule": "score > validation 99th-percentile (higher); ties excluded; test never reranked"
+  },
+  "interval_rows": 0,
+  "tests": {
+    "count": 173,
+    "all_passed": true
+  },
+  "runtime": {
+    "python": "3.12.7",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3"
+  },
+  "missing_inputs": [
+    "data/master/predictions_val.csv",
+    "data/master/predictions_test.csv",
+    "data/master/features_manifest.json",
+    "data/master/feature_stats.json",
+    "data/master/train_features_minimal.csv",
+    "data/master/val_features_minimal.csv",
+    "data/master/test_features_minimal.csv",
+    "data/master/train_features_full.csv",
+    "data/master/val_features_full.csv",
+    "data/master/test_features_full.csv",
+    "models/preprocess.joblib",
+    "SHA256SUMS.txt"
+  ],
+  "detector_comparison": {
+    "purpose": "sampled sensitivity/runtime comparison, not supervised accuracy or model selection",
+    "train_groups": 1500,
+    "train_rows": 1960,
+    "validation_rows": 14964,
+    "sample_seed": 42,
+    "preprocessing_fit": "entire train only",
+    "detector_fit": "same sampled training groups for all three detectors",
+    "score_direction": "higher = more unusual (-score_samples)",
+    "test_read_or_evaluated": false,
+    "primary_full_train_iforest_replaced": false,
+    "results": {
+      "IsolationForest": {
+        "fit_seconds": 0.09300000000803266,
+        "score_seconds": 0.03199999999196734,
+        "validation_threshold": 0.33062308358703024,
+        "validation_review_rate": 0.029938519112536754,
+        "flagged_jaccard_vs_sampled_iforest": 1.0
+      },
+      "LOF": {
+        "fit_seconds": 0.07800000000861473,
+        "score_seconds": 0.4529999999940628,
+        "validation_threshold": 1.2097451918745041,
+        "validation_review_rate": 0.029938519112536754,
+        "flagged_jaccard_vs_sampled_iforest": 0.04307334109429569
+      },
+      "OneClassSVM": {
+        "fit_seconds": 0.031000000002677552,
+        "score_seconds": 0.09399999999732245,
+        "validation_threshold": -4.397028534138392,
+        "validation_review_rate": 0.029938519112536754,
+        "flagged_jaccard_vs_sampled_iforest": 0.05041031652989449
+      }
+    }
+  }
+}
