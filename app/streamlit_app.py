@@ -33,8 +33,20 @@ st.set_page_config(
 
 CUSTOM_CSS = """
 <style>
+[data-testid="stDecoration"],
+[data-testid="stAppDeployButton"],
+.stAppDeployButton,
+[data-testid="stMainMenu"],
+#MainMenu,
+[data-testid="stToolbarActions"],
+footer {
+    display: none !important;
+}
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
 .block-container {
-    padding-top: 1.5rem;
+    padding-top: 0.75rem;
     padding-bottom: 2.5rem;
     max-width: 1320px;
 }
