@@ -116,8 +116,9 @@ class PredictorTests(unittest.TestCase):
         result = self.predictor.predict_one(RECORD)
         self.assertGreater(result["price_vnd"], 0)
         self.assertLessEqual(result["p10_vnd"], result["p90_vnd"])
+        self.assertIsNone(result["assessment"])
         self.assertEqual(set(result), {"price_vnd", "p10_vnd", "p50_vnd", "p90_vnd",
-                                       "warnings", "trace"})
+                                       "assessment", "warnings", "trace"})
 
     def test_the_trace_says_what_was_parsed_or_imputed(self):
         trace = self.predictor.predict_one(RECORD)["trace"]
@@ -180,6 +181,28 @@ class PredictorTests(unittest.TestCase):
         with_price = self.predictor.predict_one({**RECORD, "price_vnd": 100_000_000})["warnings"]
         self.assertIn("deposit_suspect", {w["code"] for w in with_price})
 
+    def test_assessment_classifies_asking_price_against_band_and_flags(self):
+        fair = self.predictor.predict_one({**RECORD, "price_vnd": 600_000_000})
+        self.assertEqual(fair["assessment"]["label"], "Fair")
+        self.assertEqual(fair["assessment"]["band"], "inside")
+
+        bargain = self.predictor.predict_one({**RECORD, "price_vnd": 350_000_000})
+        self.assertEqual(bargain["assessment"]["label"], "Bargain")
+        self.assertEqual(bargain["assessment"]["band"], "below_p10")
+
+        overpriced = self.predictor.predict_one({**RECORD, "price_vnd": 900_000_000})
+        self.assertEqual(overpriced["assessment"]["label"], "Overpriced")
+        self.assertEqual(overpriced["assessment"]["band"], "above_p90")
+
+        deposit = self.predictor.predict_one({**RECORD, "price_vnd": 100_000_000})
+        self.assertEqual(deposit["assessment"]["label"], "Suspicious")
+        self.assertIn("deposit_suspect", deposit["assessment"]["flags"])
+
+        placeholder_out = self.predictor.predict_one(
+            {**RECORD, "mileage_km": 1, "price_vnd": 900_000_000})
+        self.assertEqual(placeholder_out["assessment"]["label"], "Suspicious")
+        self.assertIn("placeholder_odometer", placeholder_out["assessment"]["flags"])
+
     def test_missing_required_fields_raise(self):
         with self.assertRaises(ValueError):
             self.predictor.predict_one({"model": "Camry", "manufacture_year": 2020})
@@ -189,6 +212,20 @@ class PredictorTests(unittest.TestCase):
         out = self.predictor.predict_frame(frame)
         self.assertEqual(len(out), 2)
         self.assertIsNotNone(out.loc[0, "price_vnd"])
+        self.assertIn("invalid_record", out.loc[1, "warnings"])
+
+    def test_predict_frame_handles_nan_text_fields_and_preserves_asking_price(self):
+        frame = pd.DataFrame([
+            {**RECORD, "transmission": float("nan"), "seller_type": float("nan"),
+             "location_province": float("nan"), "sub_model_trim": float("nan"),
+             "price_vnd": 600_000_000.0},
+            {**RECORD, "brand": float("nan"), "price_vnd": float("nan")},
+        ])
+        out = self.predictor.predict_frame(frame)
+        self.assertEqual(len(out), 2)
+        self.assertEqual(out.loc[0, "asking_vnd"], 600_000_000.0)
+        self.assertEqual(out.loc[0, "assessment"], "Fair")
+        self.assertEqual(out.loc[1, "assessment"], "")
         self.assertIn("invalid_record", out.loc[1, "warnings"])
 
     def test_a_bundle_whose_features_do_not_match_the_code_fails_loudly(self):
