@@ -25,29 +25,33 @@ LOGO_PREFERRED_STEMS = ("hust_logo", "logo", "bachkhoa", "hust")
 
 ASSESSMENT_META: dict[str, dict[str, str]] = {
     "Fair": {
-        "title": "Fair Price",
-        "fg": "#047857",
-        "bg": "#ECFDF5",
-        "border": "#A7F3D0",
+        "title": "Fair Market",
+        "glyph": "●",
+        "fg": "#166534",
+        "bg": "#F0FDF4",
+        "border": "#BBF7D0",
         "guidance": "Asking price sits inside the calibrated 80% market band (P10–P90).",
     },
     "Bargain": {
-        "title": "Potential Bargain",
-        "fg": "#1D4ED8",
+        "title": "Below Market",
+        "glyph": "▼",
+        "fg": "#1E40AF",
         "bg": "#EFF6FF",
         "border": "#BFDBFE",
         "guidance": "Asking price is below P10 without structural flags. Verify vehicle condition and history.",
     },
     "Overpriced": {
         "title": "Above Market",
-        "fg": "#A16207",
+        "glyph": "▲",
+        "fg": "#92400E",
         "bg": "#FFFBEB",
         "border": "#FDE68A",
         "guidance": "Asking price exceeds P90 for comparable listings in this segment.",
     },
     "Suspicious": {
         "title": "Suspicious Listing",
-        "fg": "#B5121B",
+        "glyph": "◆",
+        "fg": "#991B1B",
         "bg": "#FEF2F2",
         "border": "#FECACA",
         "guidance": "Deposit-style asking price or out-of-band price combined with structural ad warnings.",
@@ -95,8 +99,8 @@ WARNING_CATALOG: dict[str, dict[str, str]] = {
 PRESETS: tuple[dict, ...] = (
     {
         "id": "cx5_clean",
-        "label": "Mazda CX-5 2022 (Complete · Fair)",
-        "caption": "Full specs · 700M VND asking",
+        "label": "Mazda CX-5 · Fair",
+        "caption": "2022 2.0L Luxury · full specs · 700M VND asking",
         "record": {
             "brand": "Mazda",
             "model": "CX-5",
@@ -116,8 +120,8 @@ PRESETS: tuple[dict, ...] = (
     },
     {
         "id": "corolla_missing",
-        "label": "Corolla Cross 1.8HV (5 Blanks)",
-        "caption": "Auto-imputes missing fields & parses 1.8L",
+        "label": "Corolla Cross · 5 Blanks",
+        "caption": "2023 1.8HV · auto-imputes missing fields & parses 1.8L",
         "record": {
             "brand": "Toyota",
             "model": "Corolla Cross",
@@ -131,8 +135,8 @@ PRESETS: tuple[dict, ...] = (
     },
     {
         "id": "seltos_suspicious",
-        "label": "Kia Seltos 120M (Deposit Bait)",
-        "caption": "50 km odometer · 120M asking · Suspicious",
+        "label": "Kia Seltos · Suspicious",
+        "caption": "2021 1.4 Luxury · 50 km odometer · 120M deposit bait",
         "record": {
             "brand": "Kia",
             "model": "Seltos",
@@ -152,8 +156,8 @@ PRESETS: tuple[dict, ...] = (
     },
     {
         "id": "chery_unseen",
-        "label": "Chery Tiggo 7 Pro (Unseen)",
-        "caption": "Zero training rows · wide P10–P90 band",
+        "label": "Chery Tiggo 7 · Unseen",
+        "caption": "2023 1.5T Luxury · zero training rows · wide band",
         "record": {
             "brand": "Chery",
             "model": "Tiggo 7 Pro",
@@ -284,8 +288,12 @@ def _key(value: object) -> str:
     return " ".join(str(value or "").strip().split()).casefold()
 
 
-def find_logo_path(assets_dir: Path) -> Path | None:
-    """Discover a user-provided HUST logo image inside `app/assets/`."""
+def find_logo_path(assets_dir: Path, variant: str = "emblem") -> Path | None:
+    """Discover a user-provided HUST logo image inside `app/assets/`.
+
+    `variant="emblem"` prefers upright crests (`-01.png` or `hust_logo.*`);
+    `variant="horizontal"` prefers wide institutional lockups (`-06.png`, `-14.png`, `-04.png`, `-03.png`).
+    """
     directory = Path(assets_dir)
     if not directory.is_dir():
         return None
@@ -296,11 +304,22 @@ def find_logo_path(assets_dir: Path) -> Path | None:
     if not images:
         return None
     by_name = {path.name.lower(): path for path in images}
+
+    if variant == "horizontal":
+        for suffix in ("-06.png", "-14.png", "-04.png", "-03.png"):
+            for name, path in by_name.items():
+                if name.endswith(suffix):
+                    return path
+
     for stem in LOGO_PREFERRED_STEMS:
         for ext in LOGO_EXTENSIONS:
             match = by_name.get(f"{stem}{ext}")
             if match is not None:
                 return match
+
+    for name, path in by_name.items():
+        if name.endswith("-01.png"):
+            return path
     return images[0]
 
 

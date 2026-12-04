@@ -1,4 +1,4 @@
-"""Interactive Plotly chart builders for the Streamlit web UI."""
+"""Interactive Plotly chart builders for the automotive analytics UI."""
 
 from __future__ import annotations
 
@@ -6,6 +6,12 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from app.ui_helpers import ASSESSMENT_META, format_vnd
+
+_FONT = dict(family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", color="#52524E")
+_GRID = "#E7E5E0"
+_BURGUNDY = "#8F1D24"
+_GOLD = "#9A6B16"
+_SLATE = "#3F3F46"
 
 
 def price_band_figure(result: dict, segment_median: float | None = None) -> go.Figure:
@@ -24,7 +30,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             x=[p10_m, p90_m],
             y=[0, 0],
             mode="lines",
-            line=dict(color="rgba(181, 18, 27, 0.18)", width=26),
+            line=dict(color="rgba(143, 29, 36, 0.14)", width=20),
             name="80% Band (P10–P90)",
             hovertemplate=f"P10–P90 Band: {format_vnd(p10)} .. {format_vnd(p90)}<extra></extra>",
         ))
@@ -32,9 +38,10 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             x=[p10_m, p90_m],
             y=[0, 0],
             mode="markers+text",
-            marker=dict(symbol="line-ns-open", size=18, line=dict(color="#B5121B", width=2)),
+            marker=dict(symbol="line-ns-open", size=16, line=dict(color=_BURGUNDY, width=2)),
             text=[f"P10: {p10_m:,.0f}M", f"P90: {p90_m:,.0f}M"],
             textposition="bottom center",
+            textfont=dict(size=11, color="#52524E"),
             showlegend=False,
             hoverinfo="skip",
         ))
@@ -44,7 +51,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             x=[float(p50) / 1e6],
             y=[0],
             mode="markers",
-            marker=dict(symbol="circle-open", size=11, color="#57534E", line=dict(width=2)),
+            marker=dict(symbol="circle-open", size=10, color="#52524E", line=dict(width=1.8)),
             name="P50 Quantile",
             hovertemplate=f"P50 Quantile: {format_vnd(p50)}<extra></extra>",
         ))
@@ -54,11 +61,11 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         fig.add_vline(
             x=seg_m,
             line_dash="dash",
-            line_color="#A16207",
-            line_width=1.5,
-            annotation_text=f"Nameplate Median ({seg_m:,.0f}M)",
+            line_color=_GOLD,
+            line_width=1.4,
+            annotation_text=f"Segment Median ({seg_m:,.0f}M)",
             annotation_position="top",
-            annotation_font=dict(size=11, color="#92400E"),
+            annotation_font=dict(size=11, color=_GOLD),
         )
 
     est_m = price / 1e6
@@ -66,10 +73,10 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         x=[est_m],
         y=[0],
         mode="markers+text",
-        marker=dict(symbol="diamond", size=15, color="#B5121B", line=dict(color="#FFFFFF", width=1.5)),
+        marker=dict(symbol="diamond", size=13, color=_BURGUNDY, line=dict(color="#FFFFFF", width=1.5)),
         text=[f"Est: {est_m:,.0f}M"],
         textposition="top center",
-        textfont=dict(color="#B5121B", size=12),
+        textfont=dict(color=_BURGUNDY, size=11),
         name="Estimated Price",
         hovertemplate=f"Estimated Price: {format_vnd(price)}<extra></extra>",
     ))
@@ -78,26 +85,27 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         asking = float(assessment["asking_vnd"])
         ask_m = asking / 1e6
         label = assessment["label"]
-        color = ASSESSMENT_META.get(label, {}).get("fg", "#B5121B")
+        color = ASSESSMENT_META.get(label, {}).get("fg", _BURGUNDY)
         fig.add_trace(go.Scatter(
             x=[ask_m],
             y=[0],
             mode="markers+text",
-            marker=dict(symbol="star", size=16, color=color, line=dict(color="#FFFFFF", width=1.2)),
+            marker=dict(symbol="star", size=14, color=color, line=dict(color="#FFFFFF", width=1.1)),
             text=[f"Asking: {ask_m:,.0f}M ({label})"],
             textposition="bottom center",
-            textfont=dict(color=color, size=12),
+            textfont=dict(color=color, size=11),
             name=f"Asking ({label})",
             hovertemplate=f"Asking Price ({label}): {format_vnd(asking)}<extra></extra>",
         ))
 
     fig.update_layout(
-        height=215,
-        margin=dict(l=20, r=20, t=35, b=20),
+        height=185,
+        margin=dict(l=12, r=12, t=30, b=14),
+        font=_FONT,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title="Price (Million VND)", showgrid=True, gridcolor="#ECE7E1", zeroline=False),
-        yaxis=dict(visible=False, range=[-0.65, 0.7]),
+        xaxis=dict(title="Price (Million VND)", showgrid=True, gridcolor=_GRID, zeroline=False),
+        yaxis=dict(visible=False, range=[-0.65, 0.72]),
         legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0, font=dict(size=11)),
     )
     return fig
@@ -126,7 +134,7 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
             mode="lines",
             line=dict(width=0),
             fill="tonexty",
-            fillcolor="rgba(181, 18, 27, 0.13)",
+            fillcolor="rgba(143, 29, 36, 0.10)",
             name="P10–P90 Band",
             hoverinfo="skip",
         ))
@@ -135,8 +143,8 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
         x=x_vals,
         y=df["price_vnd"] / 1e6,
         mode="lines+markers",
-        line=dict(color="#B5121B", width=2.5),
-        marker=dict(size=7, color="#B5121B"),
+        line=dict(color=_BURGUNDY, width=2.2),
+        marker=dict(size=6, color=_BURGUNDY),
         name="Estimated Price",
         hovertemplate=f"{x_title}: %{{x}}<br>Estimate: %{{y:,.1f}}M VND<extra></extra>",
     ))
@@ -149,31 +157,32 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
                 x=[current_x],
                 y=[y_cur],
                 mode="markers",
-                marker=dict(symbol="star", size=14, color="#D99B00", line=dict(color="#FFFFFF", width=1)),
+                marker=dict(symbol="star", size=13, color=_GOLD, line=dict(color="#FFFFFF", width=1)),
                 name="Current Vehicle",
                 hovertemplate=f"Current ({current_x}): {y_cur:,.1f}M VND<extra></extra>",
             ))
 
     fig.update_layout(
-        height=310,
-        margin=dict(l=20, r=20, t=20, b=20),
+        height=275,
+        margin=dict(l=14, r=14, t=18, b=16),
+        font=_FONT,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title=x_title, showgrid=True, gridcolor="#ECE7E1"),
-        yaxis=dict(title="Estimated Price (Million VND)", showgrid=True, gridcolor="#ECE7E1"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        xaxis=dict(title=x_title, showgrid=True, gridcolor=_GRID),
+        yaxis=dict(title="Estimated Price (Million VND)", showgrid=True, gridcolor=_GRID),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(size=11)),
     )
     return fig
 
 
 def batch_assessment_figure(summary: dict[str, int]) -> go.Figure:
-    """Donut chart summarizing batch CSV assessment labels."""
+    """Restrained donut chart summarizing batch CSV assessment labels."""
     items = [
         ("Fair", summary.get("fair", 0), ASSESSMENT_META["Fair"]["fg"]),
         ("Bargain", summary.get("bargain", 0), ASSESSMENT_META["Bargain"]["fg"]),
         ("Overpriced", summary.get("overpriced", 0), ASSESSMENT_META["Overpriced"]["fg"]),
         ("Suspicious", summary.get("suspicious", 0), ASSESSMENT_META["Suspicious"]["fg"]),
-        ("Valuation Only", summary.get("unassessed", 0), "#64748B"),
+        ("Valuation Only", summary.get("unassessed", 0), "#6E6E68"),
     ]
     labels = [label for label, count, _ in items if count > 0]
     values = [count for _, count, _ in items if count > 0]
@@ -182,14 +191,16 @@ def batch_assessment_figure(summary: dict[str, int]) -> go.Figure:
     fig = go.Figure(data=[go.Pie(
         labels=labels,
         values=values,
-        hole=0.56,
+        hole=0.64,
         marker=dict(colors=colors, line=dict(color="#FFFFFF", width=2)),
         textinfo="label+value",
+        textfont=dict(size=11),
         hovertemplate="%{label}: %{value} listings (%{percent})<extra></extra>",
     )])
     fig.update_layout(
-        height=290,
-        margin=dict(l=10, r=10, t=20, b=10),
+        height=245,
+        margin=dict(l=8, r=8, t=14, b=8),
+        font=_FONT,
         paper_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
     )
@@ -203,8 +214,8 @@ def horizontal_bar_figure(
     title: str,
     x_title: str,
     ref_line: float | None = None,
-    color: str = "#B5121B",
-    height: int = 420,
+    color: str = _SLATE,
+    height: int = 400,
 ) -> go.Figure:
     """Horizontal bar chart ordered with the top row at the top."""
     ordered = df.iloc[::-1]
@@ -221,18 +232,20 @@ def horizontal_bar_figure(
         fig.add_vline(
             x=ref_line,
             line_dash="dash",
-            line_color="#B45309",
+            line_color=_GOLD,
             line_width=1.4,
             annotation_text=f"Baseline ({ref_line:.2f})",
             annotation_position="top right",
+            annotation_font=dict(size=11, color=_GOLD),
         )
     fig.update_layout(
-        title=dict(text=title, font=dict(size=15)),
+        title=dict(text=title, font=dict(size=14, color="#141413")),
         height=height,
-        margin=dict(l=10, r=20, t=42, b=20),
+        margin=dict(l=10, r=16, t=38, b=16),
+        font=_FONT,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title=x_title, showgrid=True, gridcolor="#ECE7E1"),
+        xaxis=dict(title=x_title, showgrid=True, gridcolor=_GRID),
         yaxis=dict(automargin=True),
     )
     return fig

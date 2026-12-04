@@ -134,6 +134,17 @@ class UiHelpersTests(unittest.TestCase):
             self.assertIsNotNone(uri)
             self.assertTrue(uri.startswith("data:image/png;base64,"))
 
+    def test_find_logo_variants_and_assessment_meta(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets = Path(folder)
+            (assets / "Bộ toolkit logo ĐHBK Hà Nội-01.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            (assets / "Bộ toolkit logo ĐHBK Hà Nội-06.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(ui_helpers.find_logo_path(assets, "emblem").name, "Bộ toolkit logo ĐHBK Hà Nội-01.png")
+            self.assertEqual(ui_helpers.find_logo_path(assets, "horizontal").name, "Bộ toolkit logo ĐHBK Hà Nội-06.png")
+
+        for label, meta in ui_helpers.ASSESSMENT_META.items():
+            self.assertTrue({"title", "glyph", "fg", "bg", "border", "guidance"} <= set(meta), label)
+
 
 if __name__ == "__main__":
     unittest.main()
