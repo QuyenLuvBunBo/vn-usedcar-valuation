@@ -153,20 +153,28 @@ header[data-testid="stHeader"] {
 }
 
 /* --- Restrained Underline Tabs --- */
+[data-testid="stTabs"] [data-baseweb="tab-list"],
 [data-testid="stTabs"] [role="tablist"] {
-    gap: 0.25rem;
+    gap: 2rem !important;
     border-bottom: 1px solid var(--border-hairline);
-    margin-bottom: 1rem;
+    margin-bottom: 1.1rem;
 }
+[data-testid="stTabs"] button[data-baseweb="tab"],
 [data-testid="stTabs"] button[role="tab"] {
     border-radius: 0 !important;
-    padding: 0.55rem 0.9rem;
-    font-size: 0.88rem;
+    padding: 0.65rem 0.6rem !important;
+    font-size: 0.94rem !important;
     font-weight: 500;
     color: var(--ink-muted);
     background: transparent !important;
     border-bottom: 2px solid transparent;
 }
+[data-testid="stTabs"] button[data-baseweb="tab"] p,
+[data-testid="stTabs"] button[role="tab"] p {
+    font-size: 0.94rem !important;
+    margin: 0 !important;
+}
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
 [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
     color: var(--ink-primary);
     font-weight: 600;
