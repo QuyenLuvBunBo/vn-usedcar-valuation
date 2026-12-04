@@ -58,6 +58,23 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             hovertemplate=f"P50 Quantile: {format_vnd(p50)}<extra></extra>",
         ))
 
+    est_m = price / 1e6
+    xs = [est_m]
+    if p10 is not None:
+        xs.append(float(p10) / 1e6)
+    if p50 is not None:
+        xs.append(float(p50) / 1e6)
+    if p90 is not None:
+        xs.append(float(p90) / 1e6)
+    if segment_median:
+        xs.append(float(segment_median) / 1e6)
+    if assessment is not None:
+        xs.append(float(assessment["asking_vnd"]) / 1e6)
+    span = max(max(xs) - min(xs), 120.0)
+    pad = max(span * 0.22, 55.0)
+    x_range = [max(0.0, min(xs) - pad), max(xs) + pad]
+    x_mid = 0.5 * (x_range[0] + x_range[1])
+
     if segment_median:
         seg_m = float(segment_median) / 1e6
         fig.add_vline(
@@ -66,13 +83,12 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             line_color=_GOLD,
             line_width=1.5,
             annotation_text=f"Segment Median ({seg_m:,.0f}M)",
-            annotation_position="top right",
-            annotation_y=0.66,
+            annotation_position="top left" if seg_m > x_mid else "top right",
+            annotation_y=0.74,
             annotation_yref="y",
             annotation_font=dict(size=11, color=_GOLD),
         )
 
-    est_m = price / 1e6
     fig.add_trace(go.Scatter(
         x=[est_m],
         y=[0],
@@ -102,21 +118,6 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             hovertemplate=f"Asking Price ({label}): {format_vnd(asking)}<extra></extra>",
         ))
 
-    xs = [est_m]
-    if p10 is not None:
-        xs.append(float(p10) / 1e6)
-    if p50 is not None:
-        xs.append(float(p50) / 1e6)
-    if p90 is not None:
-        xs.append(float(p90) / 1e6)
-    if segment_median:
-        xs.append(float(segment_median) / 1e6)
-    if assessment is not None:
-        xs.append(float(assessment["asking_vnd"]) / 1e6)
-    span = max(max(xs) - min(xs), 120.0)
-    pad = max(span * 0.22, 55.0)
-    x_range = [max(0.0, min(xs) - pad), max(xs) + pad]
-
     fig.update_layout(
         height=205,
         margin=dict(l=16, r=16, t=46, b=16),
@@ -125,7 +126,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         xaxis=dict(title="Price (Million VND)", range=x_range, showgrid=True, gridcolor=_GRID, zeroline=False),
-        yaxis=dict(visible=False, range=[-0.68, 0.78]),
+        yaxis=dict(visible=False, range=[-0.68, 0.86]),
         legend=dict(orientation="h", yanchor="bottom", y=1.18, xanchor="left", x=0, font=dict(size=11)),
     )
     return fig
