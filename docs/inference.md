@@ -59,28 +59,28 @@ used by `tools/clean_check.py`).
 
 ## 3. Train–serving parity
 
-`python -m tools.inference_smoke` takes val rows (half complete, half with blanks that force the
+`python -m tools.inference_smoke` takes 30 val rows (half complete, half with blanks that force the
 imputation path), rebuilds the raw record, runs `Predictor.predict_one`, and compares it with the
 exported model scored directly on the v2 feature row:
 
 ```
-complete     rows  10 · max |ratio-1| 0.00e+00
-with-blanks  rows  10 · max |ratio-1| 0.00e+00
+complete     rows  15 · max |ratio-1| 0.00e+00
+with-blanks  rows  15 · max |ratio-1| 0.00e+00
 PASS — max error 0.00e+00 (tolerance 1e-03)
 ```
 
-Rows whose v2 cohort was backfilled (`v2_filled` not empty) are excluded on purpose: their feature row
-holds a value the raw cohort never had, so the two paths *should* differ there.
+`impute_stats.json` runs `missing.fill_engine_from_trim` before `fit_median_by_group`, matching
+`missing.impute_parts` step-for-step, so build-imputed rows now share exact train–serving parity
+(`tools/readiness_check --rows 120`: **9.54e-09** max error over the 12,760-row pool including 9,972
+build-imputed rows).
 
-Rows whose odometer is a **placeholder** (≤ 100 km or ≥ 900,000 km) are excluded for the same reason:
-`Predictor` treats the sentinel as missing and imputes the age-band median, while the frozen feature
-row kept the sentinel it was trained on. `tests/test_predict.py` covers that rule directly.
+Three sets of rows are excluded on purpose because their raw and frozen-feature inputs differ by design:
 
-Rows the v2 cohort **imputed at build time** are not a parity test either: `impute_stats.json` is
-fitted on `train_cohort.csv`, while the v2 cohort's imputation is a different snapshot for a few
-groups (e.g. Honda|CR-V engine 1.75 L in the bundle vs 2.0 L in the cohort). That is a recorded
-artefact mismatch, not a serving-path defect — the exact-parity scope and the exclusions are in
-`docs/readiness_v2.md` §“Serving parity”.
+- **Backfilled rows** (`v2_filled` not empty): their feature row holds a value recovered after v1.
+- **Placeholder odometers** (≤ 100 km or ≥ 900,000 km): `Predictor` blanks the sentinel and imputes
+  the age-band median, while the frozen feature row kept the sentinel it was trained on.
+- **Raw province aliases** (e.g. `TP HCM` vs `TP. Hồ Chí Minh`): `Predictor` canonicalises the string
+  via `schema.normalize_province`, while the frozen cohort kept the raw spelling (`docs/readiness_v2.md`).
 
 ## 4. Warnings a caller can rely on
 
@@ -110,6 +110,21 @@ Two serving rules worth knowing:
   matching the warning text. The frozen training table kept those sentinels, which is why
   `tools/inference_smoke` skips such rows (see §3).
 
+### Asking-price assessment (`assessment` field)
+
+When the caller passes a positive asking `price_vnd`, `predict_one()` populates `assessment` (and
+`predict_frame()` writes `asking_vnd` + `assessment`) using the same 4-class scheme as `src/models/anomaly.py`:
+
+| `label` | Condition |
+|---|---|
+| `Suspicious` | `deposit_suspect` fires, or asking price is outside `[P10, P90]` alongside a structural warning (`placeholder_odometer`, `implausible_year`) |
+| `Bargain` | clean record with asking price `< P10` |
+| `Overpriced` | clean record with asking price `> P90` |
+| `Fair` | asking price inside `[P10, P90]` without `deposit_suspect` |
+
+The `assessment` dict carries `asking_vnd`, `band` (`below_p10` / `inside` / `above_p90`, or
+`±15%` fallback under `--fast`), `delta = (predicted - asking) / asking`, `label`, and `flags`.
+
 ## 5. Usage
 
 ```python
@@ -119,7 +134,7 @@ predictor = Predictor.load("models/v2")
 predictor.predict_one({"brand": "Toyota", "model": "Camry", "manufacture_year": 2020,
                        "mileage_km": 45000, "transmission": "Số tự động", "fuel_type": "Xăng",
                        "location_province": "Hà Nội", "sub_model_trim": "2.5Q"})
-# {'price_vnd': 811433362, 'p10_vnd': …, 'p50_vnd': …, 'p90_vnd': …, 'warnings': [...], 'trace': {...}}
+# {'price_vnd': 811433362, 'p10_vnd': …, 'p50_vnd': …, 'p90_vnd': …, 'assessment': None, 'warnings': [...], 'trace': {...}}
 ```
 
 ```powershell

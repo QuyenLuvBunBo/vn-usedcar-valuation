@@ -22,3 +22,5 @@
 `MAPE clean` drops the 19 test rows whose asking price is below a quarter of the estimate — the deposit-style ads described in `docs/error_audit_25.md`. Quote both numbers or quote neither.
 
 Do not tune, refit or re-select a model after reading this table: the split is spent.
+
+For the same reason, the Week 4 (`v2`) feature and weighting improvements were not re-evaluated on `test` — keeping the single-shot hold-out uncompromised while measuring all paired v1 → v2 gains on the fixed 14,964-row `val` split (`docs/evaluation.md`).
