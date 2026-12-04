@@ -413,16 +413,26 @@ div[data-baseweb="input"] > div,
     background: var(--bg-surface);
     border-right: 1px solid var(--border-hairline);
 }
-.sb-logo-wrap {
-    padding: 0.2rem 0 0.75rem 0;
+[data-testid="stSidebarHeader"] {
+    padding: 0.7rem 0.75rem 0.65rem 1rem !important;
+    height: auto !important;
+    min-height: 0 !important;
     border-bottom: 1px solid var(--border-hairline);
-    margin-bottom: 0.75rem;
+    align-items: center !important;
 }
-.sb-logo-img {
-    width: 100%;
-    max-width: 220px;
-    height: auto;
-    display: block;
+[data-testid="stSidebarHeader"] [data-testid="stLogo"],
+[data-testid="stSidebarHeader"] img {
+    height: 44px !important;
+    max-height: 48px !important;
+    max-width: 210px !important;
+    width: auto !important;
+    object-fit: contain;
+}
+[data-testid="stHeader"] [data-testid="stLogo"] {
+    display: none !important;
+}
+[data-testid="stSidebarUserContent"] {
+    padding-top: 0.65rem !important;
 }
 .sb-section-title {
     font-size: 0.7rem;
@@ -431,6 +441,9 @@ div[data-baseweb="input"] > div,
     text-transform: uppercase;
     color: var(--ink-muted);
     margin: 0.8rem 0 0.35rem 0;
+}
+.sb-section-title-first {
+    margin-top: 0.1rem;
 }
 .kv-table {
     width: 100%;
@@ -602,16 +615,12 @@ def _render_sidebar(catalog: dict, horizontal_logo: Path | None) -> None:
     val_clean = (meta.get("metrics") or {}).get("val_clean") or {}
     quant = meta.get("quantiles") or {}
     rows = meta.get("rows") or {}
-    logo_uri = ui_helpers.logo_data_uri(horizontal_logo)
+
+    if horizontal_logo is not None and horizontal_logo.exists():
+        st.logo(str(horizontal_logo), size="large")
 
     with st.sidebar:
-        if logo_uri:
-            st.markdown(
-                f'<div class="sb-logo-wrap"><img class="sb-logo-img" src="{logo_uri}" alt="HUST" /></div>',
-                unsafe_allow_html=True,
-            )
-
-        st.markdown('<div class="sb-section-title">Frozen Model Snapshot</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sb-section-title sb-section-title-first">Frozen Model Snapshot</div>', unsafe_allow_html=True)
         st.markdown(
             f'<table class="kv-table">'
             f'<tr><td class="kv-key">Estimator</td><td class="kv-val">LightGBM v2</td></tr>'
