@@ -128,11 +128,11 @@ header[data-testid="stHeader"] {
 .topbar-brand {
     display: flex;
     align-items: center;
-    gap: 1.1rem;
+    gap: 0.85rem;
     min-inline-size: 0;
 }
 .topbar-crest {
-    height: 54px;
+    height: 50px;
     width: auto;
     display: block;
     flex-shrink: 0;
@@ -141,8 +141,8 @@ header[data-testid="stHeader"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border-radius: var(--radius-sm);
     background: var(--accent);
     color: #FFFFFF;
@@ -154,7 +154,7 @@ header[data-testid="stHeader"] {
 }
 .topbar-divider {
     width: 1px;
-    height: 42px;
+    height: 40px;
     background: var(--border-hairline);
     flex-shrink: 0;
 }
@@ -163,7 +163,7 @@ header[data-testid="stHeader"] {
 }
 .topbar-title {
     font-family: var(--font-display);
-    font-size: clamp(1.38rem, 1.15rem + 0.65vw, 1.78rem);
+    font-size: clamp(1.28rem, 1.02rem + 0.45vw, 1.54rem);
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--ink-primary);
@@ -171,28 +171,28 @@ header[data-testid="stHeader"] {
     text-wrap: balance;
 }
 .topbar-sub {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-muted);
-    margin-top: 0.24rem;
+    margin-top: 0.2rem;
 }
 .topbar-colophon {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1.25rem;
+    gap: 0.45rem 0.85rem;
     font-variant-numeric: tabular-nums;
 }
 .colophon-item {
     display: flex;
     flex-direction: column;
-    padding-left: 1rem;
+    padding-left: 0.75rem;
     border-left: 1px solid var(--border-hairline);
 }
 .colophon-k {
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -200,10 +200,11 @@ header[data-testid="stHeader"] {
     line-height: 1.2;
 }
 .colophon-v {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--ink-primary);
-    margin-top: 0.1rem;
+    margin-top: 0.08rem;
+    white-space: nowrap;
 }
 
 /* --- Editorial Navigation Tabs --- */
@@ -253,7 +254,7 @@ header[data-testid="stHeader"] {
     margin: 0 !important;
 }
 .hero-copy {
-    max-width: 48ch;
+    max-width: 52ch;
 }
 .hero-kicker {
     font-size: 0.71rem;
@@ -263,14 +264,15 @@ header[data-testid="stHeader"] {
     color: #C4A15E;
     margin-bottom: 0.55rem;
 }
-.hero-title {
-    font-family: var(--font-display);
-    font-size: clamp(2.05rem, 1.55rem + 1.3vw, 2.7rem);
-    font-weight: 600;
-    line-height: 1.07;
-    letter-spacing: -0.015em;
-    color: var(--ink-ivory);
-    margin: 0;
+[data-testid="stMarkdownContainer"] h1.hero-title {
+    font-family: var(--font-display) !important;
+    font-size: clamp(2.05rem, 1.5rem + 1.25vw, 2.6rem) !important;
+    font-weight: 600 !important;
+    line-height: 1.07 !important;
+    letter-spacing: -0.015em !important;
+    color: #FAF8F4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     text-wrap: balance;
 }
 .hero-deck {
@@ -353,13 +355,14 @@ header[data-testid="stHeader"] {
     text-transform: uppercase;
     color: var(--accent);
 }
-.section-heading {
-    font-family: var(--font-display);
-    font-size: clamp(1.38rem, 1.15rem + 0.55vw, 1.72rem);
-    font-weight: 700;
-    color: var(--ink-primary);
-    line-height: 1.14;
-    margin: 0.12rem 0 0 0;
+[data-testid="stMarkdownContainer"] h2.section-heading {
+    font-family: var(--font-display) !important;
+    font-size: clamp(1.42rem, 1.18rem + 0.55vw, 1.78rem) !important;
+    font-weight: 700 !important;
+    color: var(--ink-primary) !important;
+    line-height: 1.14 !important;
+    margin: 0.12rem 0 0 0 !important;
+    padding: 0 !important;
     text-wrap: balance;
 }
 .section-note {
@@ -457,6 +460,10 @@ header[data-testid="stHeader"] {
 }
 .sc-body {
     padding: 0.7rem 0.85rem 0.75rem 0.85rem;
+    min-block-size: 5.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 .sc-title-row {
     display: flex;
@@ -464,13 +471,14 @@ header[data-testid="stHeader"] {
     justify-content: space-between;
     gap: 0.4rem;
 }
-.sc-title {
-    font-family: var(--font-display);
-    font-size: 1.22rem;
-    font-weight: 700;
-    color: var(--ink-primary);
-    line-height: 1.15;
-    margin: 0;
+[data-testid="stMarkdownContainer"] h3.sc-title {
+    font-family: var(--font-display) !important;
+    font-size: 1.22rem !important;
+    font-weight: 700 !important;
+    color: var(--ink-primary) !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 .sc-active-dot {
     font-size: 0.68rem;
@@ -535,6 +543,28 @@ div[data-baseweb="input"] > div,
     border-color: var(--accent) !important;
     color: var(--accent) !important;
     background-color: var(--accent-tint) !important;
+}
+
+/* Override secondary button rule inside Hero CTA row */
+.st-key-hero_actions .stButton > button,
+.st-key-hero_actions .stButton > button[kind="secondary"],
+.st-key-hero_actions .stButton > button[data-testid="stBaseButton-secondary"] {
+    min-height: 38px !important;
+    padding: 0.5rem 1.2rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    border-radius: 5px !important;
+    background-color: rgba(250, 248, 244, 0.08) !important;
+    border: 1px solid rgba(250, 248, 244, 0.42) !important;
+    color: #FAF8F4 !important;
+    white-space: nowrap !important;
+}
+.st-key-hero_actions .stButton > button:hover,
+.st-key-hero_actions .stButton > button[kind="secondary"]:hover,
+.st-key-hero_actions .stButton > button[data-testid="stBaseButton-secondary"]:hover {
+    background-color: rgba(250, 248, 244, 0.16) !important;
+    border-color: rgba(250, 248, 244, 0.72) !important;
+    color: #FFFFFF !important;
 }
 
 .panel-header {
@@ -949,9 +979,9 @@ def _render_header(catalog: dict, emblem_path: Path | None) -> None:
         f'    </div>'
         f'  </div>'
         f'  <div class="topbar-colophon">'
-        f'    <div class="colophon-item"><span class="colophon-k">Model Bundle</span><span class="colophon-v">LightGBM v2 · {n_features} Features</span></div>'
-        f'    <div class="colophon-item"><span class="colophon-k">Training Corpus</span><span class="colophon-v">100,887 Listings · 8 Markets</span></div>'
-        f'    <div class="colophon-item"><span class="colophon-k">Price Snapshot</span><span class="colophon-v">Asking Prices · 2026-10</span></div>'
+        f'    <div class="colophon-item"><span class="colophon-k">Model Bundle</span><span class="colophon-v">LightGBM v2 · {n_features}f</span></div>'
+        f'    <div class="colophon-item"><span class="colophon-k">Training Corpus</span><span class="colophon-v">100,887 · 8 markets</span></div>'
+        f'    <div class="colophon-item"><span class="colophon-k">Price Snapshot</span><span class="colophon-v">2026-10 Snapshot</span></div>'
         f'  </div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -1353,7 +1383,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 f'</div>'
                 f'<div class="metrics-strip">'
                 f'  <div class="metric-cell">'
-                f'    <div class="metric-cell-label">Fair-Market Interval (P10–P90)</div>'
+                f'    <div class="metric-cell-label">Fair Band (P10–P90)</div>'
                 f'    <div class="metric-cell-val">{band_val}</div>'
                 f'    <div class="metric-cell-sub">{band_sub}</div>'
                 f'  </div>'
@@ -1535,13 +1565,15 @@ def _render_batch_tab(predictor: Predictor) -> None:
             warn_only = st.checkbox("Show only rows with warnings", value=False, key="batch_warn_only")
 
     view = scored.copy()
+    if "manufacture_year" in view.columns:
+        view["manufacture_year"] = pd.to_numeric(view["manufacture_year"], errors="coerce").round().astype("Int64")
     if label_opts and selected_labels:
         view = view[view["assessment"].fillna("").isin(selected_labels) | (view["assessment"].fillna("") == "")]
     if warn_only:
         view = view[view["warnings"].fillna("").str.strip() != ""]
 
     col_cfg = {
-        "manufacture_year": st.column_config.NumberColumn("Year", format="plain", alignment="right"),
+        "manufacture_year": st.column_config.NumberColumn("Year", format="%d", alignment="right"),
         "mileage_km": st.column_config.NumberColumn("Odometer (km)", format="localized", alignment="right"),
         "asking_vnd": st.column_config.NumberColumn("Asking (VND)", format="localized", alignment="right"),
         "price_vnd": st.column_config.NumberColumn("Estimated (VND)", format="localized", alignment="right"),
@@ -1565,6 +1597,7 @@ def _render_batch_tab(predictor: Predictor) -> None:
                     mime="text/csv",
                     width="stretch",
                 )
+            st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
             st.dataframe(view, width="stretch", hide_index=True, column_config=col_cfg)
 
 

@@ -66,7 +66,9 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             line_color=_GOLD,
             line_width=1.5,
             annotation_text=f"Segment Median ({seg_m:,.0f}M)",
-            annotation_position="top",
+            annotation_position="top right",
+            annotation_y=0.66,
+            annotation_yref="y",
             annotation_font=dict(size=11, color=_GOLD),
         )
 
@@ -100,16 +102,31 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             hovertemplate=f"Asking Price ({label}): {format_vnd(asking)}<extra></extra>",
         ))
 
+    xs = [est_m]
+    if p10 is not None:
+        xs.append(float(p10) / 1e6)
+    if p50 is not None:
+        xs.append(float(p50) / 1e6)
+    if p90 is not None:
+        xs.append(float(p90) / 1e6)
+    if segment_median:
+        xs.append(float(segment_median) / 1e6)
+    if assessment is not None:
+        xs.append(float(assessment["asking_vnd"]) / 1e6)
+    span = max(max(xs) - min(xs), 120.0)
+    pad = max(span * 0.22, 55.0)
+    x_range = [max(0.0, min(xs) - pad), max(xs) + pad]
+
     fig.update_layout(
-        height=185,
-        margin=dict(l=12, r=12, t=30, b=14),
+        height=205,
+        margin=dict(l=16, r=16, t=46, b=16),
         font=_FONT,
         hoverlabel=_HOVERLABEL,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title="Price (Million VND)", showgrid=True, gridcolor=_GRID, zeroline=False),
-        yaxis=dict(visible=False, range=[-0.65, 0.72]),
-        legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0, font=dict(size=11)),
+        xaxis=dict(title="Price (Million VND)", range=x_range, showgrid=True, gridcolor=_GRID, zeroline=False),
+        yaxis=dict(visible=False, range=[-0.68, 0.78]),
+        legend=dict(orientation="h", yanchor="bottom", y=1.18, xanchor="left", x=0, font=dict(size=11)),
     )
     return fig
 
@@ -240,13 +257,15 @@ def horizontal_bar_figure(
             line_color=_GOLD,
             line_width=1.5,
             annotation_text=f"Baseline ({ref_line:.2f})",
-            annotation_position="top right",
+            annotation_position="bottom right",
+            annotation_y=1.02,
+            annotation_yref="paper",
             annotation_font=dict(size=11, color=_GOLD),
         )
     fig.update_layout(
         title=dict(text=title, font=_TITLE_FONT),
         height=height,
-        margin=dict(l=12, r=18, t=44, b=18),
+        margin=dict(l=12, r=18, t=50, b=18),
         font=_FONT,
         hoverlabel=_HOVERLABEL,
         paper_bgcolor="rgba(0,0,0,0)",
