@@ -1,6 +1,6 @@
 # Readiness check — where the v2 bundle's error lives
 
-Generated 2026-11-15T19:42:02+00:00 by `python -m tools.readiness_check`. Bundle built 2026-11-15T01:37:53+00:00 (git `988321c`), scored on `data/master/v2/val_features_full.csv` (14,964 rows). **Nothing is fitted here** and the test split is not touched.
+Generated 2026-12-04T18:10:14+00:00 by `python -m tools.readiness_check`. Bundle built 2026-11-15T01:37:53+00:00 (git `988321c`), scored on `data/master/v2/val_features_full.csv` (14,964 rows). **Nothing is fitted here** and the test split is not touched.
 
 Point and band come from `model_point.joblib` / `quantiles.joblib` with the exported category lists — the same path `Predictor.predict_one` takes (spot-checked below).
 
@@ -141,11 +141,9 @@ Point and band come from `model_point.joblib` / `quantiles.joblib` with the expo
 
 ## Serving parity
 
-`Predictor.predict_one` on 120 raw val rows (stratified over 6 price bands, from a pool of 2,788 rows that the v2 cohort did not impute and whose province the feature table kept) vs the same rows' exported feature vector: max |ratio-1| **2.02e-09**, mean **4.54e-10**.
+`Predictor.predict_one` on 120 raw val rows (stratified over 6 price bands, from a pool of 12,760 rows, including 9,972 build-imputed rows) vs the same rows' exported feature vector: max |ratio-1| **9.54e-09**, mean **5.90e-10**.
 
-Excluded from the pool: 1,302 backfilled, 10,504 rows with a build-time imputation, 19 with a province outside `provinces_kept`, 351 with a placeholder odometer.
-
-Rows the v2 cohort imputed are **not** a serving-parity test: `impute_stats.json` is fitted on `train_cohort.csv`, while the v2 cohort's build-time imputation is a different snapshot for a few groups — e.g. Honda|CR-V's engine median is 1.75 L in the bundle and 2.0 L in the v2 cohort. That is an artefact mismatch to track separately, not a serving failure.
+Excluded from the pool: 1,302 backfilled, 79 raw province aliases, 103 with a province outside `provinces_kept`, 720 with a placeholder odometer.
 
 ## Checks
 
