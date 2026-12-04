@@ -14,7 +14,7 @@ and trained a model that predicts the advertised price and flags suspicious ads.
 | Modelling cohort | 70,244 train / 14,964 val / 14,980 test (grouped split) |
 | Model (`models/v2`) | LightGBM, 30 features, R²(log) **0.9470**, MAPE **11.25 %** full / **9.91 %** clean |
 | P10–P90 band | **81.71 %** coverage (nominal 80 %), median width 118.9 M VND |
-| Validation | 272 unit tests · blind test **8/8** · readiness **4/4** · parity **9.54e-09** |
+| Validation | 279 unit tests · blind test **8/8** · readiness **4/4** · parity **9.54e-09** |
 | Test split | evaluated once (v1): R²(log) 0.9487, MAPE **10.9 %**, clean 10.1 % |
 
 All prices are **advertised** prices, not transaction prices. The model is frozen: no retraining after
@@ -58,6 +58,17 @@ Price one car:
 ```powershell
 python -m src.models.predict --record '{"brand":"Toyota","model":"Camry","manufacture_year":2020,"mileage_km":45000}'
 ```
+
+## Demo UI
+
+Run the local 4-tab Streamlit web application (reads only `models/v2/` and `docs/figures/`):
+
+```powershell
+pip install -r requirements-ui.txt
+streamlit run app/streamlit_app.py
+```
+
+The UI provides single-car valuation with P10–P90 bands and What-If sensitivity curves, asking-price anomaly screening (`Fair` / `Bargain` / `Overpriced` / `Suspicious`), batch CSV screening, market insights, and the frozen model card.
 
 ## Repository layout
 
