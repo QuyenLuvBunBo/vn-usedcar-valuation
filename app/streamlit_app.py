@@ -67,10 +67,19 @@ DESIGN_SYSTEM_CSS = """
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 html, body, [class*="css"] {
     font-family: var(--font-sans);
     color: var(--ink-primary);
     line-height: 1.5;
+}
+
+.scroll-anchor {
+    scroll-margin-top: 1.5rem;
+    height: 0;
 }
 
 [data-testid="stAppViewContainer"] {
@@ -227,80 +236,103 @@ header[data-testid="stHeader"] {
     border-bottom: 2px solid var(--accent);
 }
 
-/* --- Editorial Hero Banner --- */
-.hero-editorial {
+/* --- Editorial Hero Stage --- */
+.st-key-hero_stage {
     position: relative;
     overflow: hidden;
     border-radius: var(--radius-lg);
     border: 1px solid #2A2C32;
     background-color: var(--bg-charcoal);
     background-size: cover;
-    background-position: center right;
-    min-block-size: 215px;
-    margin-bottom: 1.25rem;
+    background-position: 78% 58%;
+    padding: 2.1rem 2.35rem 2.05rem 2.35rem !important;
+    margin-bottom: 1.35rem;
+    gap: 0.95rem !important;
 }
-.hero-scrim {
-    background: linear-gradient(
-        96deg,
-        rgba(20, 21, 24, 0.96) 0%,
-        rgba(20, 21, 24, 0.90) 45%,
-        rgba(20, 21, 24, 0.48) 76%,
-        rgba(20, 21, 24, 0.16) 100%
-    );
-    padding: 1.45rem 1.85rem 1.25rem 1.85rem;
-    min-block-size: 215px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+.st-key-hero_stage [data-testid="stElementContainer"] {
+    margin: 0 !important;
 }
 .hero-copy {
-    max-width: 56ch;
+    max-width: 48ch;
 }
 .hero-kicker {
-    font-size: 0.7rem;
+    font-size: 0.71rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 0.38rem;
+    color: #C4A15E;
+    margin-bottom: 0.55rem;
 }
 .hero-title {
     font-family: var(--font-display);
-    font-size: clamp(1.65rem, 1.25rem + 1.1vw, 2.2rem);
+    font-size: clamp(2.05rem, 1.55rem + 1.3vw, 2.7rem);
     font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.01em;
+    line-height: 1.07;
+    letter-spacing: -0.015em;
     color: var(--ink-ivory);
     margin: 0;
     text-wrap: balance;
 }
 .hero-deck {
-    font-size: 0.87rem;
-    color: #D7D2C8;
-    line-height: 1.5;
-    margin: 0.5rem 0 0 0;
-    max-width: 58ch;
+    font-size: 0.94rem;
+    color: #D9D3C7;
+    line-height: 1.55;
+    margin: 0.7rem 0 0 0;
+    max-width: 44ch;
     text-wrap: pretty;
 }
-.hero-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem 1.85rem;
-    border-top: 1px solid rgba(250, 248, 244, 0.14);
-    padding-top: 0.8rem;
-    margin-top: 1.05rem;
-    font-variant-numeric: tabular-nums;
+.st-key-hero_actions {
+    gap: 0.75rem !important;
+    align-items: center !important;
+    margin-top: 0.2rem;
 }
-.hero-stat-k {
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-ivory-muted);
+.st-key-hero_actions > div {
+    flex: 0 0 auto !important;
+    width: auto !important;
 }
-.hero-stat-v {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink-ivory);
+.hero-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0.54rem 1.2rem;
+    border-radius: 5px;
+    background: var(--accent);
+    border: 1px solid #96222E;
+    color: #FAF8F4 !important;
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+.hero-cta-primary:hover {
+    background: #921C29;
+    border-color: #AD2A38;
+    color: #FFFFFF !important;
+}
+.st-key-hero_actions button {
+    min-height: 38px !important;
+    padding: 0.5rem 1.2rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    border-radius: 5px !important;
+    background: rgba(250, 248, 244, 0.06) !important;
+    border: 1px solid rgba(250, 248, 244, 0.36) !important;
+    color: #FAF8F4 !important;
+    white-space: nowrap !important;
+}
+.st-key-hero_actions button:hover {
+    background: rgba(250, 248, 244, 0.14) !important;
+    border-color: rgba(250, 248, 244, 0.65) !important;
+    color: #FFFFFF !important;
+}
+@media (max-width: 780px) {
+    .st-key-hero_stage {
+        padding: 1.5rem 1.35rem !important;
+        background-position: 68% center;
+    }
 }
 
 /* --- Editorial Section Headers --- */
@@ -975,37 +1007,62 @@ def _render_sidebar(catalog: dict, horizontal_logo: Path | None) -> None:
         )
 
 
-def _render_hero(catalog: dict) -> None:
-    meta = catalog["metadata"]
-    val_full = (meta.get("metrics") or {}).get("val_full") or {}
-    val_clean = (meta.get("metrics") or {}).get("val_clean") or {}
-    quant = meta.get("quantiles") or {}
+def _go_to_market_tab() -> None:
+    st.session_state["nav_tab"] = "Market Insights"
 
+
+def _render_hero() -> None:
     hero_path = ui_helpers.find_asset_image(ASSETS_DIR, "vehicles/hero_editorial.jpg")
     hero_uri = load_image_uri(str(hero_path)) if hero_path else None
-    bg_style = (
-        f"background-image: url('{hero_uri}');"
-        if hero_uri
-        else "background-image: radial-gradient(circle at 82% 45%, rgba(125,23,34,0.42), #18191C 70%);"
-    )
+    if hero_uri:
+        bg_layer = (
+            "linear-gradient("
+            "95deg, "
+            "rgba(18, 19, 22, 0.90) 0%, "
+            "rgba(18, 19, 22, 0.80) 40%, "
+            "rgba(18, 19, 22, 0.32) 64%, "
+            "rgba(18, 19, 22, 0.06) 100%"
+            f"), url('{hero_uri}')"
+        )
+        mobile_bg = (
+            "linear-gradient("
+            "180deg, "
+            "rgba(18, 19, 22, 0.92) 0%, "
+            "rgba(18, 19, 22, 0.78) 65%, "
+            "rgba(18, 19, 22, 0.58) 100%"
+            f"), url('{hero_uri}')"
+        )
+    else:
+        bg_layer = "radial-gradient(circle at 82% 45%, rgba(125,23,34,0.42), #18191C 70%)"
+        mobile_bg = bg_layer
+
     st.markdown(
-        f'<section class="hero-editorial" style="{bg_style}">'
-        f'  <div class="hero-scrim">'
-        f'    <div class="hero-copy">'
-        f'      <div class="hero-kicker">Automotive Valuation Intelligence · Vietnam Market</div>'
-        f'      <h1 class="hero-title">Calibrated Fair-Market Valuation &amp; Listing Anomaly Screening</h1>'
-        f'      <p class="hero-deck">Estimate asking prices with conformal P10–P90 bands, auto-impute missing specifications from segment statistics, and screen down-payment bait across Vietnamese secondary markets.</p>'
-        f'    </div>'
-        f'    <div class="hero-stats">'
-        f'      <div><div class="hero-stat-k">Validation R² (log)</div><div class="hero-stat-v">{val_full.get("r2_log", 0):.4f}</div></div>'
-        f'      <div><div class="hero-stat-k">Clean Val MAPE</div><div class="hero-stat-v">{val_clean.get("mape", 0):.2%}</div></div>'
-        f'      <div><div class="hero-stat-k">Conformal P10–P90</div><div class="hero-stat-v">{quant.get("val_coverage", 0):.2%}</div></div>'
-        f'      <div><div class="hero-stat-k">Training Corpus</div><div class="hero-stat-v">100,887 Listings</div></div>'
-        f'    </div>'
-        f'  </div>'
-        f'</section>',
+        f"<style>"
+        f".st-key-hero_stage {{ background-image: {bg_layer}; }}"
+        f"@media (max-width: 780px) {{ .st-key-hero_stage {{ background-image: {mobile_bg}; }} }}"
+        f"</style>",
         unsafe_allow_html=True,
     )
+
+    with st.container(key="hero_stage"):
+        st.markdown(
+            '<div class="hero-copy">'
+            '  <div class="hero-kicker">AUTOMOTIVE VALUATION INTELLIGENCE · VIETNAM MARKET</div>'
+            '  <h1 class="hero-title">Know What a Used Car<br>Is Really Worth.</h1>'
+            '  <p class="hero-deck">AI-powered vehicle valuation and anomaly screening across Vietnamese secondary car markets.</p>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        with st.container(key="hero_actions", horizontal=True, vertical_alignment="center", gap="small"):
+            st.markdown(
+                '<a class="hero-cta-primary" href="#valuation-workspace">Explore Valuation</a>',
+                unsafe_allow_html=True,
+            )
+            st.button(
+                "Discover Market Insights",
+                key="hero_cta_market",
+                on_click=_go_to_market_tab,
+            )
 
 
 def _render_scenarios_strip(catalog: dict) -> None:
@@ -1063,10 +1120,10 @@ def _render_scenarios_strip(catalog: dict) -> None:
 
 def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
     _ensure_state(catalog)
-    _render_hero(catalog)
+    _render_hero()
     _render_scenarios_strip(catalog)
 
-    st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
+    st.markdown('<div id="valuation-workspace" class="scroll-anchor" style="height:0.65rem;"></div>', unsafe_allow_html=True)
     _render_section_opener(
         "01 · Valuation Workspace",
         "Vehicle Specification & Valuation Dossier",
@@ -1709,6 +1766,7 @@ def _render_model_card_tab(catalog: dict) -> None:
             st.markdown(
                 f'<table class="kv-table">'
                 f'<tr><td class="kv-key">Architecture</td><td class="kv-val">LightGBM Regressor</td></tr>'
+                f'<tr><td class="kv-key">Training Corpus</td><td class="kv-val">100,887 listings · 8 markets</td></tr>'
                 f'<tr><td class="kv-key">Target</td><td class="kv-val"><code>{html.escape(str(meta.get("target", "log1p(price_vnd)")))}</code></td></tr>'
                 f'<tr><td class="kv-key">Sample Weighting</td><td class="kv-val">1/k repeat ads ({meta.get("metrics", {}).get("weighted_rows", 0):,} rows)</td></tr>'
                 f'<tr><td class="kv-key">Trees / LR / Leaves</td><td class="kv-val">{params.get("n_estimators", 300)} / {params.get("learning_rate", 0.06)} / {params.get("num_leaves", 63)}</td></tr>'
@@ -1763,12 +1821,17 @@ def main() -> None:
     _render_header(catalog, emblem_logo)
     _render_sidebar(catalog, horizontal_logo)
 
-    tab1, tab2, tab3, tab4 = st.tabs([
-        "Valuation & Listing Check",
-        "Batch CSV Screening",
-        "Market Insights",
-        "Model Card & Limitations",
-    ])
+    tab1, tab2, tab3, tab4 = st.tabs(
+        [
+            "Valuation & Listing Check",
+            "Batch CSV Screening",
+            "Market Insights",
+            "Model Card & Limitations",
+        ],
+        key="nav_tab",
+        on_change="rerun",
+        bind="query-params",
+    )
     with tab1:
         _render_valuation_tab(predictor, catalog)
     with tab2:
