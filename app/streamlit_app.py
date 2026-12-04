@@ -23,10 +23,17 @@ from app import charts, ui_helpers  # noqa: E402
 from src.models.predict import DEFAULT_BUNDLE, Predictor  # noqa: E402
 
 FIGURES_DIR = ROOT / "docs" / "figures"
+ASSETS_DIR = ROOT / "app" / "assets"
+_STARTUP_LOGO = ui_helpers.find_logo_path(ASSETS_DIR)
+_PAGE_ICON = (
+    str(_STARTUP_LOGO)
+    if (_STARTUP_LOGO and _STARTUP_LOGO.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"})
+    else "🚗"
+)
 
 st.set_page_config(
     page_title="VN Used-Car Valuation & Anomaly Screener",
-    page_icon="🚗",
+    page_icon=_PAGE_ICON,
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -51,48 +58,87 @@ header[data-testid="stHeader"] {
     max-width: 1320px;
 }
 .hero-banner {
-    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
-    color: #F8FAFC;
-    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #8C0D14 0%, #B5121B 62%, #C81E2B 100%);
+    color: #FFFFFF;
+    padding: 1.2rem 1.5rem;
     border-radius: 14px;
+    border-bottom: 4px solid #EAB308;
     margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    box-shadow: 0 4px 14px rgba(140, 13, 20, 0.14);
+}
+.hero-logo-box {
+    background: #FFFFFF;
+    border: 2px solid #FACC15;
+    border-radius: 12px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+.hero-logo-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.hero-monogram {
+    color: #B5121B;
+    font-weight: 800;
+    font-size: 1.45rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+.hero-kicker {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #FDE047;
+    margin-bottom: 0.2rem;
 }
 .hero-banner h1 {
     margin: 0;
-    font-size: 1.65rem;
+    font-size: 1.6rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #FFFFFF;
 }
 .hero-banner p {
-    margin: 0.35rem 0 0 0;
-    font-size: 0.94rem;
-    color: #CBD5E1;
+    margin: 0.3rem 0 0 0;
+    font-size: 0.92rem;
+    color: #FEE2E2;
 }
 .kpi-card {
     background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #E7E2DC;
+    border-top: 3px solid #B5121B;
     border-radius: 12px;
     padding: 0.9rem 1.1rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
 }
 .kpi-label {
     font-size: 0.78rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #64748B;
+    color: #78716C;
     margin-bottom: 0.25rem;
 }
 .kpi-value {
     font-size: 1.45rem;
     font-weight: 700;
-    color: #0F172A;
+    color: #1C1917;
     font-variant-numeric: tabular-nums;
 }
 .kpi-sub {
     font-size: 0.82rem;
-    color: #475569;
+    color: #57534E;
     margin-top: 0.15rem;
     font-variant-numeric: tabular-nums;
 }
@@ -118,8 +164,9 @@ header[data-testid="stHeader"] {
     font-size: 0.88rem;
 }
 .limit-card {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #FAF8F5;
+    border: 1px solid #E7E2DC;
+    border-left: 4px solid #D99B00;
     border-radius: 12px;
     padding: 1rem 1.15rem;
     height: 100%;
@@ -127,12 +174,12 @@ header[data-testid="stHeader"] {
 .limit-card h4 {
     margin: 0 0 0.4rem 0;
     font-size: 0.98rem;
-    color: #0F172A;
+    color: #1C1917;
 }
 .limit-card p {
     margin: 0;
     font-size: 0.86rem;
-    color: #475569;
+    color: #57534E;
     line-height: 1.45;
 }
 </style>
@@ -195,13 +242,26 @@ def _ensure_state(catalog: dict) -> None:
         _apply_preset(ui_helpers.PRESETS[0], catalog)
 
 
-def _render_sidebar(catalog: dict) -> None:
+def _render_sidebar(catalog: dict, logo_path: Path | None) -> None:
     meta = catalog["metadata"]
     val_full = (meta.get("metrics") or {}).get("val_full") or {}
     val_clean = (meta.get("metrics") or {}).get("val_clean") or {}
     quant = meta.get("quantiles") or {}
 
     with st.sidebar:
+        if logo_path is not None:
+            c_left, c_img, c_right = st.columns([1, 2, 1])
+            with c_img:
+                st.image(str(logo_path), width=90)
+            st.markdown(
+                "<div style='text-align:center;font-weight:700;color:#B5121B;"
+                "font-size:0.9rem;margin-bottom:0.5rem;'>HUST · Intro to Data Science</div>",
+                unsafe_allow_html=True,
+            )
+            st.divider()
+        else:
+            st.caption("Tip: drop `hust_logo.png` into `app/assets/` and reload to show the university logo.")
+
         st.markdown("### Serving Bundle")
         st.markdown(
             f"- **Model:** LightGBM v2 ({len(meta.get('features', []))} features)\n"
@@ -463,8 +523,8 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             st.success("No data-quality, anomaly, or coverage warnings raised for this listing.")
         else:
             sev_styles = {
-                "high": ("#9F1239", "#FFF1F2", "#BE123C"),
-                "medium": ("#92400E", "#FFFBEB", "#D97706"),
+                "high": ("#991B1B", "#FEF2F2", "#B5121B"),
+                "medium": ("#92400E", "#FFFBEB", "#D99B00"),
                 "low": ("#1E40AF", "#EFF6FF", "#2563EB"),
             }
             for w in warnings:
@@ -652,7 +712,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                 y_col="brand",
                 title="Cross-Sectional Retention Rate (Age 5–6 vs. Age 1–2)",
                 x_title="Median Price Ratio (Higher = stronger retention)",
-                color="#047857",
+                color="#C2850C",
                 height=420,
             ),
             width="stretch",
@@ -681,7 +741,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                 title="Shrunk Province Asking-Price Index (National Median = 1.00)",
                 x_title="Relative Price Index",
                 ref_line=1.0,
-                color="#2563EB",
+                color="#991B1B",
                 height=390,
             ),
             width="stretch",
@@ -789,11 +849,22 @@ def _render_model_card_tab(catalog: dict) -> None:
 
 def main() -> None:
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+    logo_path = ui_helpers.find_logo_path(ASSETS_DIR)
+    logo_uri = ui_helpers.logo_data_uri(logo_path)
+    logo_inner = (
+        f'<img src="{logo_uri}" alt="HUST Logo" />'
+        if logo_uri
+        else '<span class="hero-monogram">BK</span>'
+    )
     st.markdown(
-        '<div class="hero-banner">'
-        "<h1>Vietnamese Used-Car Valuation &amp; Anomaly Screener</h1>"
-        "<p>Introduction to Data Science (Group 14) · Frozen LightGBM v2 Bundle · "
-        "100,887 Marketplace Listings across 8 Platforms</p></div>",
+        f'<div class="hero-banner">'
+        f'<div class="hero-logo-box">{logo_inner}</div>'
+        f'<div>'
+        f'<div class="hero-kicker">Hanoi University of Science and Technology · Group 14</div>'
+        f'<h1>Vietnamese Used-Car Valuation &amp; Anomaly Screener</h1>'
+        f'<p>Introduction to Data Science · Frozen LightGBM v2 Bundle · '
+        f'100,887 Marketplace Listings across 8 Platforms</p>'
+        f'</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -810,7 +881,7 @@ def main() -> None:
     catalog = get_catalog(str(bundle_dir))
     tables = get_market_tables(str(bundle_dir))
 
-    _render_sidebar(catalog)
+    _render_sidebar(catalog, logo_path)
 
     tab1, tab2, tab3, tab4 = st.tabs([
         "Valuation & Listing Check",

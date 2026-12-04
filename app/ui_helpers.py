@@ -6,9 +6,11 @@ so CI unit tests run cleanly without UI dependencies or `data/master/` CSVs.
 
 from __future__ import annotations
 
+import base64
 import csv
 import io
 import json
+import mimetypes
 from collections import defaultdict
 from pathlib import Path
 
@@ -18,6 +20,8 @@ import pandas as pd
 AUTO_IMPUTE_LABEL = "Auto-impute (Leave blank)"
 CUSTOM_BRAND_OPTION = "Other / Enter custom brand..."
 CUSTOM_MODEL_OPTION = "Other / Enter custom model..."
+LOGO_EXTENSIONS = (".png", ".svg", ".webp", ".jpg", ".jpeg")
+LOGO_PREFERRED_STEMS = ("hust_logo", "logo", "bachkhoa", "hust")
 
 ASSESSMENT_META: dict[str, dict[str, str]] = {
     "Fair": {
@@ -36,16 +40,16 @@ ASSESSMENT_META: dict[str, dict[str, str]] = {
     },
     "Overpriced": {
         "title": "Above Market",
-        "fg": "#B45309",
+        "fg": "#A16207",
         "bg": "#FFFBEB",
         "border": "#FDE68A",
         "guidance": "Asking price exceeds P90 for comparable listings in this segment.",
     },
     "Suspicious": {
         "title": "Suspicious Listing",
-        "fg": "#BE123C",
-        "bg": "#FFF1F2",
-        "border": "#FECDD3",
+        "fg": "#B5121B",
+        "bg": "#FEF2F2",
+        "border": "#FECACA",
         "guidance": "Deposit-style asking price or out-of-band price combined with structural ad warnings.",
     },
 }
@@ -278,6 +282,43 @@ SAMPLE_BATCH_ROWS: tuple[dict, ...] = (
 
 def _key(value: object) -> str:
     return " ".join(str(value or "").strip().split()).casefold()
+
+
+def find_logo_path(assets_dir: Path) -> Path | None:
+    """Discover a user-provided HUST logo image inside `app/assets/`."""
+    directory = Path(assets_dir)
+    if not directory.is_dir():
+        return None
+    images = [
+        path for path in sorted(directory.iterdir())
+        if path.is_file() and path.suffix.lower() in LOGO_EXTENSIONS
+    ]
+    if not images:
+        return None
+    by_name = {path.name.lower(): path for path in images}
+    for stem in LOGO_PREFERRED_STEMS:
+        for ext in LOGO_EXTENSIONS:
+            match = by_name.get(f"{stem}{ext}")
+            if match is not None:
+                return match
+    return images[0]
+
+
+def logo_data_uri(path: Path | None) -> str | None:
+    """Return an inline base64 data URI for embedding a logo safely inside HTML."""
+    if path is None or not Path(path).is_file():
+        return None
+    suffix = Path(path).suffix.lower()
+    mime_map = {
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".webp": "image/webp",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+    }
+    mime = mime_map.get(suffix) or mimetypes.guess_type(str(path))[0] or "image/png"
+    encoded = base64.b64encode(Path(path).read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{encoded}"
 
 
 def format_vnd(value: int | float | None) -> str:

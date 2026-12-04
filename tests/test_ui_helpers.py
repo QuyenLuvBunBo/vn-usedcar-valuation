@@ -116,6 +116,24 @@ class UiHelpersTests(unittest.TestCase):
         self.assertEqual(tables["brand_retention"].loc[0, "brand"], "Toyota")
         self.assertEqual(tables["province_index"].loc[0, "province"], "Hà Nội")
 
+    def test_find_logo_path_and_data_uri(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets = Path(folder)
+            self.assertIsNone(ui_helpers.find_logo_path(assets))
+            self.assertIsNone(ui_helpers.logo_data_uri(None))
+
+            (assets / "README.md").write_text("docs", encoding="utf-8")
+            (assets / "aaa_other.svg").write_text("<svg></svg>", encoding="utf-8")
+            self.assertEqual(ui_helpers.find_logo_path(assets).name, "aaa_other.svg")
+
+            preferred = assets / "hust_logo.png"
+            preferred.write_bytes(b"\x89PNG\r\n\x1a\n")
+            found = ui_helpers.find_logo_path(assets)
+            self.assertEqual(found, preferred)
+            uri = ui_helpers.logo_data_uri(found)
+            self.assertIsNotNone(uri)
+            self.assertTrue(uri.startswith("data:image/png;base64,"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             x=[p10_m, p90_m],
             y=[0, 0],
             mode="lines",
-            line=dict(color="rgba(29, 78, 216, 0.25)", width=26),
+            line=dict(color="rgba(181, 18, 27, 0.18)", width=26),
             name="80% Band (P10–P90)",
             hovertemplate=f"P10–P90 Band: {format_vnd(p10)} .. {format_vnd(p90)}<extra></extra>",
         ))
@@ -32,7 +32,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             x=[p10_m, p90_m],
             y=[0, 0],
             mode="markers+text",
-            marker=dict(symbol="line-ns-open", size=18, line=dict(color="#1D4ED8", width=2)),
+            marker=dict(symbol="line-ns-open", size=18, line=dict(color="#B5121B", width=2)),
             text=[f"P10: {p10_m:,.0f}M", f"P90: {p90_m:,.0f}M"],
             textposition="bottom center",
             showlegend=False,
@@ -44,7 +44,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             x=[float(p50) / 1e6],
             y=[0],
             mode="markers",
-            marker=dict(symbol="circle-open", size=11, color="#475569", line=dict(width=2)),
+            marker=dict(symbol="circle-open", size=11, color="#57534E", line=dict(width=2)),
             name="P50 Quantile",
             hovertemplate=f"P50 Quantile: {format_vnd(p50)}<extra></extra>",
         ))
@@ -54,11 +54,11 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         fig.add_vline(
             x=seg_m,
             line_dash="dash",
-            line_color="#64748B",
+            line_color="#A16207",
             line_width=1.5,
             annotation_text=f"Nameplate Median ({seg_m:,.0f}M)",
             annotation_position="top",
-            annotation_font=dict(size=11, color="#475569"),
+            annotation_font=dict(size=11, color="#92400E"),
         )
 
     est_m = price / 1e6
@@ -66,10 +66,10 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         x=[est_m],
         y=[0],
         mode="markers+text",
-        marker=dict(symbol="diamond", size=15, color="#1D4ED8", line=dict(color="#FFFFFF", width=1.5)),
+        marker=dict(symbol="diamond", size=15, color="#B5121B", line=dict(color="#FFFFFF", width=1.5)),
         text=[f"Est: {est_m:,.0f}M"],
         textposition="top center",
-        textfont=dict(color="#1D4ED8", size=12),
+        textfont=dict(color="#B5121B", size=12),
         name="Estimated Price",
         hovertemplate=f"Estimated Price: {format_vnd(price)}<extra></extra>",
     ))
@@ -78,7 +78,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         asking = float(assessment["asking_vnd"])
         ask_m = asking / 1e6
         label = assessment["label"]
-        color = ASSESSMENT_META.get(label, {}).get("fg", "#BE123C")
+        color = ASSESSMENT_META.get(label, {}).get("fg", "#B5121B")
         fig.add_trace(go.Scatter(
             x=[ask_m],
             y=[0],
@@ -96,7 +96,7 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         margin=dict(l=20, r=20, t=35, b=20),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title="Price (Million VND)", showgrid=True, gridcolor="#E2E8F0", zeroline=False),
+        xaxis=dict(title="Price (Million VND)", showgrid=True, gridcolor="#ECE7E1", zeroline=False),
         yaxis=dict(visible=False, range=[-0.65, 0.7]),
         legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0, font=dict(size=11)),
     )
@@ -126,7 +126,7 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
             mode="lines",
             line=dict(width=0),
             fill="tonexty",
-            fillcolor="rgba(29, 78, 216, 0.14)",
+            fillcolor="rgba(181, 18, 27, 0.13)",
             name="P10–P90 Band",
             hoverinfo="skip",
         ))
@@ -135,8 +135,8 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
         x=x_vals,
         y=df["price_vnd"] / 1e6,
         mode="lines+markers",
-        line=dict(color="#1D4ED8", width=2.5),
-        marker=dict(size=7, color="#1D4ED8"),
+        line=dict(color="#B5121B", width=2.5),
+        marker=dict(size=7, color="#B5121B"),
         name="Estimated Price",
         hovertemplate=f"{x_title}: %{{x}}<br>Estimate: %{{y:,.1f}}M VND<extra></extra>",
     ))
@@ -149,7 +149,7 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
                 x=[current_x],
                 y=[y_cur],
                 mode="markers",
-                marker=dict(symbol="star", size=14, color="#D97706", line=dict(color="#FFFFFF", width=1)),
+                marker=dict(symbol="star", size=14, color="#D99B00", line=dict(color="#FFFFFF", width=1)),
                 name="Current Vehicle",
                 hovertemplate=f"Current ({current_x}): {y_cur:,.1f}M VND<extra></extra>",
             ))
@@ -159,8 +159,8 @@ def what_if_figure(df: pd.DataFrame, x_col: str, x_title: str,
         margin=dict(l=20, r=20, t=20, b=20),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title=x_title, showgrid=True, gridcolor="#E2E8F0"),
-        yaxis=dict(title="Estimated Price (Million VND)", showgrid=True, gridcolor="#E2E8F0"),
+        xaxis=dict(title=x_title, showgrid=True, gridcolor="#ECE7E1"),
+        yaxis=dict(title="Estimated Price (Million VND)", showgrid=True, gridcolor="#ECE7E1"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
     )
     return fig
@@ -203,7 +203,7 @@ def horizontal_bar_figure(
     title: str,
     x_title: str,
     ref_line: float | None = None,
-    color: str = "#1D4ED8",
+    color: str = "#B5121B",
     height: int = 420,
 ) -> go.Figure:
     """Horizontal bar chart ordered with the top row at the top."""
@@ -221,7 +221,7 @@ def horizontal_bar_figure(
         fig.add_vline(
             x=ref_line,
             line_dash="dash",
-            line_color="#475569",
+            line_color="#B45309",
             line_width=1.4,
             annotation_text=f"Baseline ({ref_line:.2f})",
             annotation_position="top right",
@@ -232,7 +232,7 @@ def horizontal_bar_figure(
         margin=dict(l=10, r=20, t=42, b=20),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(title=x_title, showgrid=True, gridcolor="#E2E8F0"),
+        xaxis=dict(title=x_title, showgrid=True, gridcolor="#ECE7E1"),
         yaxis=dict(automargin=True),
     )
     return fig

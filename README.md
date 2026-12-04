@@ -14,7 +14,7 @@ and trained a model that predicts the advertised price and flags suspicious ads.
 | Modelling cohort | 70,244 train / 14,964 val / 14,980 test (grouped split) |
 | Model (`models/v2`) | LightGBM, 30 features, R²(log) **0.9470**, MAPE **11.25 %** full / **9.91 %** clean |
 | P10–P90 band | **81.71 %** coverage (nominal 80 %), median width 118.9 M VND |
-| Validation | 279 unit tests · blind test **8/8** · readiness **4/4** · parity **9.54e-09** |
+| Validation | 280 unit tests · blind test **8/8** · readiness **4/4** · parity **9.54e-09** |
 | Test split | evaluated once (v1): R²(log) 0.9487, MAPE **10.9 %**, clean 10.1 % |
 
 All prices are **advertised** prices, not transaction prices. The model is frozen: no retraining after
