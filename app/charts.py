@@ -82,11 +82,18 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
             line_dash="dash",
             line_color=_GOLD,
             line_width=1.5,
-            annotation_text=f"Segment Median ({seg_m:,.0f}M)",
-            annotation_position="top left" if seg_m > x_mid else "top right",
-            annotation_y=0.74,
-            annotation_yref="y",
-            annotation_font=dict(size=11, color=_GOLD),
+        )
+        fig.add_annotation(
+            x=seg_m,
+            y=0.92,
+            xref="x",
+            yref="paper",
+            xanchor="right" if seg_m > x_mid else "left",
+            xshift=-5 if seg_m > x_mid else 5,
+            yanchor="bottom",
+            showarrow=False,
+            text=f"Segment Median ({seg_m:,.0f}M)",
+            font=dict(size=11, color=_GOLD),
         )
 
     fig.add_trace(go.Scatter(
@@ -119,15 +126,15 @@ def price_band_figure(result: dict, segment_median: float | None = None) -> go.F
         ))
 
     fig.update_layout(
-        height=205,
-        margin=dict(l=16, r=16, t=46, b=16),
+        height=215,
+        margin=dict(l=16, r=16, t=56, b=16),
         font=_FONT,
         hoverlabel=_HOVERLABEL,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         xaxis=dict(title="Price (Million VND)", range=x_range, showgrid=True, gridcolor=_GRID, zeroline=False),
-        yaxis=dict(visible=False, range=[-0.68, 0.86]),
-        legend=dict(orientation="h", yanchor="bottom", y=1.18, xanchor="left", x=0, font=dict(size=11)),
+        yaxis=dict(visible=False, range=[-0.68, 0.68]),
+        legend=dict(orientation="h", yanchor="bottom", y=1.22, xanchor="left", x=0, font=dict(size=11)),
     )
     return fig
 
