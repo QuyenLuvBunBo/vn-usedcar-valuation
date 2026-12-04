@@ -35,7 +35,7 @@ ASSESSMENT_META: dict[str, dict[str, str]] = {
     "Bargain": {
         "title": "Below Market",
         "glyph": "▼",
-        "fg": "#1E40AF",
+        "fg": "#1D4ED8",
         "bg": "#EFF6FF",
         "border": "#BFDBFE",
         "guidance": "Asking price is below P10 without structural flags. Verify vehicle condition and history.",
@@ -43,17 +43,17 @@ ASSESSMENT_META: dict[str, dict[str, str]] = {
     "Overpriced": {
         "title": "Above Market",
         "glyph": "▲",
-        "fg": "#92400E",
-        "bg": "#FFFBEB",
-        "border": "#FDE68A",
+        "fg": "#9A3412",
+        "bg": "#FFF7ED",
+        "border": "#FED7AA",
         "guidance": "Asking price exceeds P90 for comparable listings in this segment.",
     },
     "Suspicious": {
         "title": "Suspicious Listing",
         "glyph": "◆",
-        "fg": "#991B1B",
-        "bg": "#FEF2F2",
-        "border": "#FECACA",
+        "fg": "#881337",
+        "bg": "#FFF1F2",
+        "border": "#FECDD3",
         "guidance": "Deposit-style asking price or out-of-band price combined with structural ad warnings.",
     },
 }
@@ -101,6 +101,12 @@ PRESETS: tuple[dict, ...] = (
         "id": "cx5_clean",
         "label": "Mazda CX-5 · Fair",
         "caption": "2022 2.0L Luxury · full specs · 700M VND asking",
+        "title": "Mazda CX-5",
+        "subtitle": "2.0L Luxury · 32,000 km · 700M asking",
+        "year": 2022,
+        "badge": "Fair Market",
+        "badge_tone": "fair",
+        "image": "preset_cx5.jpg",
         "record": {
             "brand": "Mazda",
             "model": "CX-5",
@@ -122,6 +128,12 @@ PRESETS: tuple[dict, ...] = (
         "id": "corolla_missing",
         "label": "Corolla Cross · 5 Blanks",
         "caption": "2023 1.8HV · auto-imputes missing fields & parses 1.8L",
+        "title": "Toyota Corolla Cross",
+        "subtitle": "1.8HV Hybrid · 5 blanks auto-imputed",
+        "year": 2023,
+        "badge": "Imputation Demo",
+        "badge_tone": "info",
+        "image": "preset_corolla_cross.jpg",
         "record": {
             "brand": "Toyota",
             "model": "Corolla Cross",
@@ -137,6 +149,12 @@ PRESETS: tuple[dict, ...] = (
         "id": "seltos_suspicious",
         "label": "Kia Seltos · Suspicious",
         "caption": "2021 1.4 Luxury · 50 km odometer · 120M deposit bait",
+        "title": "Kia Seltos",
+        "subtitle": "1.4 Luxury · 50 km · 120M deposit bait",
+        "year": 2021,
+        "badge": "Suspicious Bait",
+        "badge_tone": "danger",
+        "image": "preset_seltos.jpg",
         "record": {
             "brand": "Kia",
             "model": "Seltos",
@@ -158,6 +176,12 @@ PRESETS: tuple[dict, ...] = (
         "id": "chery_unseen",
         "label": "Chery Tiggo 7 · Unseen",
         "caption": "2023 1.5T Luxury · zero training rows · wide band",
+        "title": "Chery Tiggo 7 Pro",
+        "subtitle": "1.5T Luxury · 0 train rows · wide band",
+        "year": 2023,
+        "badge": "Unseen Nameplate",
+        "badge_tone": "warn",
+        "image": "preset_tiggo7.jpg",
         "record": {
             "brand": "Chery",
             "model": "Tiggo 7 Pro",
@@ -338,6 +362,14 @@ def logo_data_uri(path: Path | None) -> str | None:
     mime = mime_map.get(suffix) or mimetypes.guess_type(str(path))[0] or "image/png"
     encoded = base64.b64encode(Path(path).read_bytes()).decode("ascii")
     return f"data:{mime};base64,{encoded}"
+
+
+def find_asset_image(assets_dir: Path, relative_path: str) -> Path | None:
+    """Return `(assets_dir / relative_path)` if it exists as a regular file, else None."""
+    if not relative_path:
+        return None
+    target = Path(assets_dir) / relative_path
+    return target if target.is_file() else None
 
 
 def format_vnd(value: int | float | None) -> str:

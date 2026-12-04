@@ -145,6 +145,19 @@ class UiHelpersTests(unittest.TestCase):
         for label, meta in ui_helpers.ASSESSMENT_META.items():
             self.assertTrue({"title", "glyph", "fg", "bg", "border", "guidance"} <= set(meta), label)
 
+    def test_presets_editorial_metadata_and_find_asset_image(self):
+        required_keys = {"id", "label", "caption", "title", "subtitle", "year", "badge", "badge_tone", "image", "record"}
+        for preset in ui_helpers.PRESETS:
+            self.assertTrue(required_keys <= set(preset), preset.get("id"))
+        with tempfile.TemporaryDirectory() as folder:
+            assets = Path(folder)
+            (assets / "vehicles").mkdir()
+            img = assets / "vehicles" / "preset_cx5.jpg"
+            img.write_bytes(b"\xff\xd8\xff\xe0")
+            self.assertEqual(ui_helpers.find_asset_image(assets, "vehicles/preset_cx5.jpg"), img)
+            self.assertIsNone(ui_helpers.find_asset_image(assets, "vehicles/missing.jpg"))
+            self.assertIsNone(ui_helpers.find_asset_image(assets, ""))
+
 
 if __name__ == "__main__":
     unittest.main()

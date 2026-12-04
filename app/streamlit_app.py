@@ -1,4 +1,4 @@
-"""Vietnam Used-Car Valuation & Anomaly Screening Platform (Streamlit UI).
+"""Vietnam Used-Car Valuation & Anomaly Screening Platform (Streamlit UI v2).
 
 Reads only the frozen serving bundle under `models/v2/` and static figures under
 `docs/figures/` — zero access to `data/master/`.
@@ -41,28 +41,36 @@ st.set_page_config(
 
 DESIGN_SYSTEM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-    --bg-canvas: #F7F7F5;
+    --bg-canvas: #F5F2EC;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #FAFAF8;
-    --border-hairline: #E4E4DF;
-    --border-input: #D4D4CE;
-    --ink-primary: #141413;
-    --ink-secondary: #52524E;
-    --ink-muted: #6E6E68;
-    --accent: #8F1D24;
-    --accent-hover: #73161C;
-    --accent-tint: #FDF4F4;
-    --gold-accent: #9A6B16;
+    --bg-ivory: #FAF8F4;
+    --bg-charcoal: #18191C;
+    --bg-charcoal-soft: #222429;
+    --border-hairline: #E6E1D7;
+    --border-strong: #D2CBBF;
+    --ink-primary: #171717;
+    --ink-secondary: #4C4B47;
+    --ink-muted: #76736D;
+    --ink-ivory: #FAF8F4;
+    --ink-ivory-muted: #C8C2B6;
+    --accent: #7D1722;
+    --accent-hover: #62111A;
+    --accent-tint: #FAF1F2;
+    --gold: #A98647;
     --radius-sm: 6px;
     --radius-md: 8px;
+    --radius-lg: 10px;
+    --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 html, body, [class*="css"] {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
     color: var(--ink-primary);
+    line-height: 1.5;
 }
 
 [data-testid="stAppViewContainer"] {
@@ -70,12 +78,16 @@ html, body, [class*="css"] {
     scrollbar-gutter: stable;
 }
 
+/* Hide Streamlit deployment chrome & collapsed-sidebar duplicate logo */
 [data-testid="stDecoration"],
 [data-testid="stAppDeployButton"],
 .stAppDeployButton,
 [data-testid="stMainMenu"],
 #MainMenu,
 [data-testid="stToolbarActions"],
+[data-testid="stHeaderLogoContainer"],
+[data-testid="stHeaderLogo"],
+[data-testid="stHeader"] [data-testid="stLogo"],
 footer {
     display: none !important;
 }
@@ -85,33 +97,33 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    padding-top: 1.35rem;
-    padding-bottom: 2.25rem;
-    max-width: 1340px;
+    padding-top: 1.25rem;
+    padding-bottom: 2.75rem;
+    max-width: 1360px;
 }
 
-/* --- Compact Product Top Bar --- */
+/* --- Editorial Brand Header --- */
 .app-topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.25rem;
+    gap: 0.9rem 1.5rem;
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
-    border-top: 3px solid var(--accent);
+    border-top: 2px solid var(--accent);
     border-radius: var(--radius-md);
-    padding: 0.95rem 1.3rem;
-    margin-bottom: 0.85rem;
+    padding: 0.95rem 1.4rem;
+    margin-bottom: 0.9rem;
 }
 .topbar-brand {
     display: flex;
     align-items: center;
-    gap: 1.05rem;
+    gap: 1.1rem;
     min-inline-size: 0;
 }
 .topbar-crest {
-    height: 56px;
+    height: 54px;
     width: auto;
     display: block;
     flex-shrink: 0;
@@ -125,14 +137,15 @@ header[data-testid="stHeader"] {
     border-radius: var(--radius-sm);
     background: var(--accent);
     color: #FFFFFF;
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     letter-spacing: 0.04em;
     flex-shrink: 0;
 }
 .topbar-divider {
     width: 1px;
-    height: 44px;
+    height: 42px;
     background: var(--border-hairline);
     flex-shrink: 0;
 }
@@ -140,38 +153,71 @@ header[data-testid="stHeader"] {
     min-inline-size: 0;
 }
 .topbar-title {
-    font-size: 1.55rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.38rem, 1.15rem + 0.65vw, 1.78rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     color: var(--ink-primary);
-    line-height: 1.2;
+    line-height: 1.12;
+    text-wrap: balance;
 }
 .topbar-sub {
-    font-size: 0.92rem;
-    color: var(--ink-secondary);
-    margin-top: 0.18rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 0.24rem;
+}
+.topbar-colophon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    font-variant-numeric: tabular-nums;
+}
+.colophon-item {
+    display: flex;
+    flex-direction: column;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border-hairline);
+}
+.colophon-k {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.2;
+}
+.colophon-v {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-top: 0.1rem;
 }
 
-/* --- Restrained Underline Tabs --- */
+/* --- Editorial Navigation Tabs --- */
 [data-testid="stTabs"] [data-baseweb="tab-list"],
 [data-testid="stTabs"] [role="tablist"] {
-    gap: 2rem !important;
+    gap: 2.25rem !important;
     border-bottom: 1px solid var(--border-hairline);
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.15rem;
 }
 [data-testid="stTabs"] button[data-baseweb="tab"],
 [data-testid="stTabs"] button[role="tab"] {
     border-radius: 0 !important;
-    padding: 0.65rem 0.6rem !important;
-    font-size: 0.94rem !important;
+    padding: 0.65rem 0.35rem !important;
+    font-size: 0.92rem !important;
     font-weight: 500;
     color: var(--ink-muted);
     background: transparent !important;
     border-bottom: 2px solid transparent;
+    letter-spacing: 0.01em;
 }
 [data-testid="stTabs"] button[data-baseweb="tab"] p,
 [data-testid="stTabs"] button[role="tab"] p {
-    font-size: 0.94rem !important;
+    font-size: 0.92rem !important;
     margin: 0 !important;
 }
 [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
@@ -181,7 +227,233 @@ header[data-testid="stHeader"] {
     border-bottom: 2px solid var(--accent);
 }
 
-/* --- Bordered Panels & Form Controls (shadcn-inspired) --- */
+/* --- Editorial Hero Banner --- */
+.hero-editorial {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid #2A2C32;
+    background-color: var(--bg-charcoal);
+    background-size: cover;
+    background-position: center right;
+    min-block-size: 215px;
+    margin-bottom: 1.25rem;
+}
+.hero-scrim {
+    background: linear-gradient(
+        96deg,
+        rgba(20, 21, 24, 0.96) 0%,
+        rgba(20, 21, 24, 0.90) 45%,
+        rgba(20, 21, 24, 0.48) 76%,
+        rgba(20, 21, 24, 0.16) 100%
+    );
+    padding: 1.45rem 1.85rem 1.25rem 1.85rem;
+    min-block-size: 215px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.hero-copy {
+    max-width: 56ch;
+}
+.hero-kicker {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.38rem;
+}
+.hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 1.25rem + 1.1vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--ink-ivory);
+    margin: 0;
+    text-wrap: balance;
+}
+.hero-deck {
+    font-size: 0.87rem;
+    color: #D7D2C8;
+    line-height: 1.5;
+    margin: 0.5rem 0 0 0;
+    max-width: 58ch;
+    text-wrap: pretty;
+}
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.85rem;
+    border-top: 1px solid rgba(250, 248, 244, 0.14);
+    padding-top: 0.8rem;
+    margin-top: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+.hero-stat-k {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-ivory-muted);
+}
+.hero-stat-v {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-ivory);
+}
+
+/* --- Editorial Section Headers --- */
+.section-opener {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 0.55rem;
+    margin: 0.2rem 0 0.95rem 0;
+}
+.section-kicker {
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.section-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.38rem, 1.15rem + 0.55vw, 1.72rem);
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.14;
+    margin: 0.12rem 0 0 0;
+    text-wrap: balance;
+}
+.section-note {
+    font-size: 0.83rem;
+    color: var(--ink-secondary);
+    max-width: 65ch;
+    margin: 0.25rem 0 0 0;
+    text-wrap: pretty;
+}
+.section-aside {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Quick Demo Vehicle Cards --- */
+.scenario-card {
+    background: var(--bg-surface);
+    border: 2px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 0.45rem;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+.scenario-card.is-active {
+    border-color: var(--accent);
+    background: var(--bg-ivory);
+}
+.sc-media-wrap {
+    position: relative;
+    background: #EAE5DC;
+    border-bottom: 1px solid var(--border-hairline);
+}
+.sc-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+.sc-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(135deg, #EAE5DC 0%, #DFD8CC 100%);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+}
+.sc-year {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: rgba(24, 25, 28, 0.86);
+    color: var(--ink-ivory);
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+}
+.sc-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.15rem 0.48rem;
+    border-radius: 4px;
+    border: 1px solid;
+    letter-spacing: 0.01em;
+}
+.sc-badge-fair {
+    background: #F0FDF4;
+    color: #166534;
+    border-color: #BBF7D0;
+}
+.sc-badge-info {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
+}
+.sc-badge-danger {
+    background: #FFF1F2;
+    color: #881337;
+    border-color: #FECDD3;
+}
+.sc-badge-warn {
+    background: #FFF7ED;
+    color: #9A3412;
+    border-color: #FED7AA;
+}
+.sc-body {
+    padding: 0.7rem 0.85rem 0.75rem 0.85rem;
+}
+.sc-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+.sc-title {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.15;
+    margin: 0;
+}
+.sc-active-dot {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+}
+.sc-sub {
+    font-size: 0.77rem;
+    color: var(--ink-secondary);
+    line-height: 1.4;
+    margin: 0.28rem 0 0 0;
+}
+
+/* --- Bordered Panels & Form Controls (shadcn-inspired, restrained) --- */
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline) !important;
@@ -194,94 +466,107 @@ div[data-baseweb="input"] > div,
 .stNumberInput input,
 .stTextInput input {
     border-radius: var(--radius-sm) !important;
-    border-color: var(--border-input) !important;
+    border-color: var(--border-strong) !important;
     font-size: 0.88rem !important;
+    background-color: var(--bg-surface) !important;
 }
 
 .stButton > button,
 .stDownloadButton > button {
     border-radius: var(--radius-sm) !important;
-    font-size: 0.82rem !important;
+    font-size: 0.8rem !important;
     font-weight: 500 !important;
     padding: 0.42rem 0.75rem !important;
-    transition: background-color 120ms ease, border-color 120ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-.stButton > button[kind="secondary"],
-.stDownloadButton > button[kind="secondary"] {
-    background: var(--bg-surface) !important;
-    color: var(--ink-primary) !important;
-    border: 1px solid var(--border-input) !important;
-}
-.stButton > button[kind="secondary"]:hover,
-.stDownloadButton > button[kind="secondary"]:hover {
+
+.stButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"] {
+    background-color: var(--accent) !important;
     border-color: var(--accent) !important;
-    background: var(--accent-tint) !important;
-}
-.stButton > button[kind="primary"] {
-    background: var(--accent) !important;
-    border: 1px solid var(--accent) !important;
     color: #FFFFFF !important;
 }
-.stButton > button[kind="primary"]:hover {
-    background: var(--accent-hover) !important;
+.stButton > button[kind="primary"]:hover,
+.stButton > button[data-testid="stBaseButton-primary"]:hover {
+    background-color: var(--accent-hover) !important;
     border-color: var(--accent-hover) !important;
 }
 
-/* --- Micro-typography & Section Labels --- */
+.stButton > button[kind="secondary"],
+.stButton > button[data-testid="stBaseButton-secondary"] {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--ink-primary) !important;
+}
+.stButton > button[kind="secondary"]:hover,
+.stButton > button[data-testid="stBaseButton-secondary"]:hover {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background-color: var(--accent-tint) !important;
+}
+
 .panel-header {
-    font-size: 0.94rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 1.24rem;
+    font-weight: 700;
     color: var(--ink-primary);
-    margin: 0 0 0.15rem 0;
+    line-height: 1.15;
+    margin-bottom: 0.2rem;
 }
 .panel-caption {
-    font-size: 0.79rem;
+    font-size: 0.81rem;
     color: var(--ink-muted);
-    margin: 0 0 0.75rem 0;
+    margin-bottom: 0.8rem;
+    line-height: 1.42;
 }
 .group-label {
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-muted);
     border-bottom: 1px solid var(--border-hairline);
     padding-bottom: 0.25rem;
-    margin: 0.65rem 0 0.5rem 0;
+    margin: 0.9rem 0 0.55rem 0;
 }
 .group-label-first {
     margin-top: 0.1rem;
 }
 
-/* --- Primary Valuation Sheet --- */
-.val-header {
+/* --- Valuation Result Dossier Showcase --- */
+.val-dossier-top {
+    background: var(--bg-charcoal);
+    color: var(--ink-ivory);
+    border-top: 2px solid var(--gold);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    padding: 1.1rem 1.2rem 1rem 1.2rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding-bottom: 0.85rem;
+    gap: 0.85rem 1.25rem;
 }
 .val-eyebrow {
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 0.2rem;
+    color: var(--gold);
+    margin-bottom: 0.25rem;
 }
 .val-price {
-    font-size: 2.05rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 1.7rem + 1.15vw, 2.75rem);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--ink-primary);
-    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--ink-ivory);
+    line-height: 1.04;
     font-variant-numeric: tabular-nums;
 }
 .val-exact {
     font-size: 0.82rem;
-    color: var(--ink-secondary);
-    margin-top: 0.22rem;
+    color: var(--ink-ivory-muted);
+    margin-top: 0.28rem;
     font-variant-numeric: tabular-nums;
 }
 .status-pill {
@@ -290,35 +575,44 @@ div[data-baseweb="input"] > div,
     gap: 0.35rem;
     border: 1px solid;
     border-radius: var(--radius-sm);
-    padding: 0.28rem 0.65rem;
-    font-size: 0.82rem;
+    padding: 0.3rem 0.68rem;
+    font-size: 0.81rem;
     font-weight: 600;
     white-space: nowrap;
 }
 .status-sub {
-    font-size: 0.78rem;
-    color: var(--ink-secondary);
-    margin-top: 0.3rem;
+    font-size: 0.77rem;
+    color: var(--ink-ivory-muted);
+    margin-top: 0.34rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
 .metrics-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--bg-subtle);
+    background: var(--bg-ivory);
     border-top: 1px solid var(--border-hairline);
     border-bottom: 1px solid var(--border-hairline);
-    margin: 0 -0.1rem 0.5rem -0.1rem;
+    margin: 0 0 0.55rem 0;
+}
+.metrics-strip-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--border-hairline);
+    border-top: 2px solid var(--bg-charcoal);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    margin: 0 0 1rem 0;
 }
 .metrics-strip-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     border: 1px solid var(--border-hairline);
+    border-top: 2px solid var(--bg-charcoal);
     border-radius: var(--radius-md);
     background: var(--bg-surface);
-    margin: 0 0 0.9rem 0;
+    margin: 0 0 1rem 0;
 }
 .metric-cell {
-    padding: 0.7rem 0.85rem;
+    padding: 0.75rem 0.9rem;
     border-right: 1px solid var(--border-hairline);
     min-inline-size: 0;
 }
@@ -326,15 +620,15 @@ div[data-baseweb="input"] > div,
     border-right: none;
 }
 .metric-cell-label {
-    font-size: 0.71rem;
+    font-size: 0.69rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     color: var(--ink-muted);
     margin-bottom: 0.2rem;
 }
 .metric-cell-val {
-    font-size: 1.02rem;
+    font-size: 1.04rem;
     font-weight: 600;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
@@ -342,12 +636,13 @@ div[data-baseweb="input"] > div,
 .metric-cell-sub {
     font-size: 0.76rem;
     color: var(--ink-secondary);
-    margin-top: 0.12rem;
+    margin-top: 0.14rem;
     font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 820px) {
     .metrics-strip,
+    .metrics-strip-4,
     .metrics-strip-5 {
         grid-template-columns: 1fr;
     }
@@ -358,14 +653,18 @@ div[data-baseweb="input"] > div,
     .metric-cell:last-child {
         border-bottom: none;
     }
+    .colophon-item {
+        border-left: none;
+        padding-left: 0;
+    }
 }
 
 /* --- Diagnostics & Warning Rows --- */
 .diag-summary {
     font-size: 0.86rem;
     color: var(--ink-secondary);
-    margin-bottom: 0.55rem;
-    line-height: 1.45;
+    margin-bottom: 0.6rem;
+    line-height: 1.48;
 }
 .diag-ok {
     font-size: 0.84rem;
@@ -373,32 +672,32 @@ div[data-baseweb="input"] > div,
     background: #F0FDF4;
     border: 1px solid #BBF7D0;
     border-radius: var(--radius-sm);
-    padding: 0.5rem 0.75rem;
+    padding: 0.55rem 0.8rem;
 }
 .diag-row {
     border-left: 3px solid;
-    background: var(--bg-subtle);
+    background: var(--bg-ivory);
     border-top: 1px solid var(--border-hairline);
     border-right: 1px solid var(--border-hairline);
     border-bottom: 1px solid var(--border-hairline);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 0.52rem 0.8rem;
+    padding: 0.55rem 0.85rem;
     margin-bottom: 0.45rem;
     font-size: 0.84rem;
-    line-height: 1.42;
+    line-height: 1.45;
 }
 .diag-sev {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
-    padding: 0.08rem 0.35rem;
+    padding: 0.08rem 0.36rem;
     border-radius: 4px;
-    margin-right: 0.4rem;
+    margin-right: 0.42rem;
 }
 
-/* --- Sidebar Key-Value Table --- */
+/* --- Editorial Ivory Sidebar --- */
 [data-testid="stSidebar"] {
-    background: var(--bg-surface);
+    background: var(--bg-ivory);
     border-right: 1px solid var(--border-hairline);
 }
 [data-testid="stSidebarHeader"] {
@@ -416,21 +715,16 @@ div[data-baseweb="input"] > div,
     width: auto !important;
     object-fit: contain;
 }
-[data-testid="stHeaderLogoContainer"],
-[data-testid="stHeaderLogo"],
-[data-testid="stHeader"] [data-testid="stLogo"] {
-    display: none !important;
-}
 [data-testid="stSidebarUserContent"] {
     padding-top: 0.65rem !important;
 }
 .sb-section-title {
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-muted);
-    margin: 0.8rem 0 0.35rem 0;
+    margin: 0.85rem 0 0.35rem 0;
 }
 .sb-section-title-first {
     margin-top: 0.1rem;
@@ -438,7 +732,7 @@ div[data-baseweb="input"] > div,
 .kv-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
 }
 .kv-table tr {
     border-bottom: 1px solid var(--border-hairline);
@@ -447,7 +741,7 @@ div[data-baseweb="input"] > div,
     border-bottom: none;
 }
 .kv-table td {
-    padding: 0.34rem 0;
+    padding: 0.35rem 0;
     vertical-align: top;
 }
 .kv-key {
@@ -461,51 +755,56 @@ div[data-baseweb="input"] > div,
     font-variant-numeric: tabular-nums;
 }
 .scope-note {
-    background: var(--bg-subtle);
+    background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
-    border-left: 3px solid var(--gold-accent);
+    border-left: 3px solid var(--gold);
     border-radius: var(--radius-sm);
-    padding: 0.6rem 0.75rem;
+    padding: 0.65rem 0.8rem;
     font-size: 0.79rem;
     color: var(--ink-secondary);
-    line-height: 1.45;
-    margin-top: 0.75rem;
+    line-height: 1.48;
+    margin-top: 0.8rem;
 }
 
 /* --- Model Card Limitations Grid --- */
 .limit-box {
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
+    border-top: 2px solid var(--gold);
     border-radius: var(--radius-md);
-    padding: 0.9rem 1rem;
-    height: 100%;
+    padding: 0.95rem 1.05rem;
+    margin-bottom: 0.65rem;
 }
 .limit-num {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     font-weight: 700;
-    color: var(--gold-accent);
-    letter-spacing: 0.04em;
+    color: var(--gold);
+    letter-spacing: 0.06em;
 }
 .limit-title {
-    font-size: 0.92rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
     color: var(--ink-primary);
-    margin: 0.2rem 0 0.35rem 0;
+    margin: 0.18rem 0 0.32rem 0;
 }
 .limit-body {
     font-size: 0.83rem;
     color: var(--ink-secondary);
-    line-height: 1.45;
+    line-height: 1.48;
     margin: 0;
+    text-wrap: pretty;
 }
 
 @media (forced-colors: active) {
     .app-topbar,
+    .scenario-card,
     .status-pill,
     .diag-row,
     .limit-box,
     .metrics-strip,
+    .metrics-strip-4,
     .metrics-strip-5 {
         border: 1px solid CanvasText !important;
     }
@@ -527,6 +826,13 @@ def get_catalog(bundle_path: str) -> dict:
 @st.cache_data(show_spinner=False)
 def get_market_tables(bundle_path: str) -> dict[str, pd.DataFrame]:
     return ui_helpers.market_tables(Path(bundle_path))
+
+
+@st.cache_data(show_spinner=False)
+def load_image_uri(path_str: str | None) -> str | None:
+    if not path_str:
+        return None
+    return ui_helpers.logo_data_uri(Path(path_str))
 
 
 def _apply_preset(preset: dict, catalog: dict) -> None:
@@ -570,8 +876,31 @@ def _ensure_state(catalog: dict) -> None:
         _apply_preset(ui_helpers.PRESETS[0], catalog)
 
 
-def _render_header(emblem_path: Path | None) -> None:
-    emblem_uri = ui_helpers.logo_data_uri(emblem_path)
+def _render_section_opener(
+    kicker: str,
+    title: str,
+    note: str | None = None,
+    aside: str | None = None,
+) -> None:
+    note_html = f'<p class="section-note">{html.escape(note)}</p>' if note else ""
+    aside_html = f'<div class="section-aside">{html.escape(aside)}</div>' if aside else ""
+    st.markdown(
+        f'<div class="section-opener">'
+        f'  <div>'
+        f'    <div class="section-kicker">{html.escape(kicker)}</div>'
+        f'    <h2 class="section-heading">{html.escape(title)}</h2>'
+        f'    {note_html}'
+        f'  </div>'
+        f'  {aside_html}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_header(catalog: dict, emblem_path: Path | None) -> None:
+    meta = catalog["metadata"]
+    n_features = len(meta.get("features", []))
+    emblem_uri = load_image_uri(str(emblem_path)) if emblem_path else None
     crest_html = (
         f'<img class="topbar-crest" src="{emblem_uri}" alt="HUST Crest" />'
         if emblem_uri
@@ -586,6 +915,11 @@ def _render_header(emblem_path: Path | None) -> None:
         f'      <div class="topbar-title">Vietnam Used-Car Valuation &amp; Anomaly Screener</div>'
         f'      <div class="topbar-sub">Hanoi University of Science and Technology</div>'
         f'    </div>'
+        f'  </div>'
+        f'  <div class="topbar-colophon">'
+        f'    <div class="colophon-item"><span class="colophon-k">Model Bundle</span><span class="colophon-v">LightGBM v2 · {n_features} Features</span></div>'
+        f'    <div class="colophon-item"><span class="colophon-k">Training Corpus</span><span class="colophon-v">100,887 Listings · 8 Markets</span></div>'
+        f'    <div class="colophon-item"><span class="colophon-k">Price Snapshot</span><span class="colophon-v">Asking Prices · 2026-10</span></div>'
         f'  </div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -641,25 +975,83 @@ def _render_sidebar(catalog: dict, horizontal_logo: Path | None) -> None:
         )
 
 
-def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
-    _ensure_state(catalog)
+def _render_hero(catalog: dict) -> None:
+    meta = catalog["metadata"]
+    val_full = (meta.get("metrics") or {}).get("val_full") or {}
+    val_clean = (meta.get("metrics") or {}).get("val_clean") or {}
+    quant = meta.get("quantiles") or {}
 
-    # Compact Preset Bar
-    bar_cols = st.columns([0.85, 1.0, 1.0, 1.0, 1.0], gap="small")
-    with bar_cols[0]:
-        st.markdown(
-            '<div style="padding-top:0.45rem;font-size:0.74rem;font-weight:600;'
-            'text-transform:uppercase;letter-spacing:0.05em;color:#6E6E68;">Demo Scenarios</div>',
-            unsafe_allow_html=True,
+    hero_path = ui_helpers.find_asset_image(ASSETS_DIR, "vehicles/hero_editorial.jpg")
+    hero_uri = load_image_uri(str(hero_path)) if hero_path else None
+    bg_style = (
+        f"background-image: url('{hero_uri}');"
+        if hero_uri
+        else "background-image: radial-gradient(circle at 82% 45%, rgba(125,23,34,0.42), #18191C 70%);"
+    )
+    st.markdown(
+        f'<section class="hero-editorial" style="{bg_style}">'
+        f'  <div class="hero-scrim">'
+        f'    <div class="hero-copy">'
+        f'      <div class="hero-kicker">Automotive Valuation Intelligence · Vietnam Market</div>'
+        f'      <h1 class="hero-title">Calibrated Fair-Market Valuation &amp; Listing Anomaly Screening</h1>'
+        f'      <p class="hero-deck">Estimate asking prices with conformal P10–P90 bands, auto-impute missing specifications from segment statistics, and screen down-payment bait across Vietnamese secondary markets.</p>'
+        f'    </div>'
+        f'    <div class="hero-stats">'
+        f'      <div><div class="hero-stat-k">Validation R² (log)</div><div class="hero-stat-v">{val_full.get("r2_log", 0):.4f}</div></div>'
+        f'      <div><div class="hero-stat-k">Clean Val MAPE</div><div class="hero-stat-v">{val_clean.get("mape", 0):.2%}</div></div>'
+        f'      <div><div class="hero-stat-k">Conformal P10–P90</div><div class="hero-stat-v">{quant.get("val_coverage", 0):.2%}</div></div>'
+        f'      <div><div class="hero-stat-k">Training Corpus</div><div class="hero-stat-v">100,887 Listings</div></div>'
+        f'    </div>'
+        f'  </div>'
+        f'</section>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_scenarios_strip(catalog: dict) -> None:
+    active_id = st.session_state.get("ui_active_preset")
+    active_preset = next((p for p in ui_helpers.PRESETS if p["id"] == active_id), None)
+    aside_txt = (
+        f"Active: {active_preset['title']} ({active_preset['year']})"
+        if active_preset
+        else "Custom manual configuration"
+    )
+    _render_section_opener(
+        "Curated Scenarios",
+        "Quick Inspection Presets",
+        aside=aside_txt,
+    )
+
+    cols = st.columns(len(ui_helpers.PRESETS), gap="medium")
+    for col, preset in zip(cols, ui_helpers.PRESETS):
+        is_active = active_id == preset["id"]
+        img_path = ui_helpers.find_asset_image(ASSETS_DIR, f"vehicles/{preset['image']}")
+        img_uri = load_image_uri(str(img_path)) if img_path else None
+        media_html = (
+            f'<img class="sc-img" src="{img_uri}" alt="{html.escape(preset["title"])}" />'
+            if img_uri
+            else f'<div class="sc-placeholder">{html.escape(preset["title"])}</div>'
         )
-    active_preset = None
-    for col, preset in zip(bar_cols[1:], ui_helpers.PRESETS):
-        is_active = st.session_state.get("ui_active_preset") == preset["id"]
-        if is_active:
-            active_preset = preset
+        tone = html.escape(preset.get("badge_tone", "fair"))
+        active_cls = " is-active" if is_active else ""
+        active_dot = '<span class="sc-active-dot">● Active</span>' if is_active else ""
         with col:
+            st.markdown(
+                f'<article class="scenario-card{active_cls}">'
+                f'  <div class="sc-media-wrap">'
+                f'    {media_html}'
+                f'    <span class="sc-year">{int(preset["year"])}</span>'
+                f'    <span class="sc-badge sc-badge-{tone}">{html.escape(preset["badge"])}</span>'
+                f'  </div>'
+                f'  <div class="sc-body">'
+                f'    <div class="sc-title-row"><h3 class="sc-title">{html.escape(preset["title"])}</h3>{active_dot}</div>'
+                f'    <p class="sc-sub">{html.escape(preset["subtitle"])}</p>'
+                f'  </div>'
+                f'</article>',
+                unsafe_allow_html=True,
+            )
             st.button(
-                preset["label"],
+                "Selected Scenario" if is_active else "Load Scenario",
                 key=f"preset_btn_{preset['id']}",
                 help=preset["caption"],
                 type="primary" if is_active else "secondary",
@@ -667,16 +1059,27 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 on_click=_apply_preset,
                 args=(preset, catalog),
             )
-    if active_preset:
-        st.caption(f"Loaded scenario: **{active_preset['label']}** — {active_preset['caption']}")
 
-    left_col, right_col = st.columns([0.94, 1.36], gap="large")
+
+def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
+    _ensure_state(catalog)
+    _render_hero(catalog)
+    _render_scenarios_strip(catalog)
+
+    st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
+    _render_section_opener(
+        "01 · Valuation Workspace",
+        "Vehicle Specification & Valuation Dossier",
+        note="Adjust any specification below to recompute point price, conformal interval, and structural warnings in real time.",
+    )
+
+    left_col, right_col = st.columns([0.92, 1.38], gap="large")
 
     with left_col:
         with st.container(border=True):
             st.markdown(
                 '<div class="panel-header">Vehicle Specifications</div>'
-                '<div class="panel-caption">Required fields: Brand, Model, and Manufacture Year. Blank optional fields are imputed from training statistics.</div>',
+                '<div class="panel-caption">Required: Brand, Model, and Manufacture Year. Blank optional fields are imputed from training statistics.</div>',
                 unsafe_allow_html=True,
             )
             st.markdown('<div class="group-label group-label-first">Identity</div>', unsafe_allow_html=True)
@@ -840,7 +1243,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
         width_ratio = ((p90 - p10) / result["price_vnd"]) if (p10 and p90 and result["price_vnd"]) else None
         assessment = result.get("assessment")
 
-        # --- 1. Primary Valuation Sheet ---
+        # --- 1. Primary Valuation Dossier ---
         with st.container(border=True):
             if assessment is not None:
                 meta = ui_helpers.ASSESSMENT_META[assessment["label"]]
@@ -863,7 +1266,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             else:
                 status_html = (
                     '<div style="text-align:right;">'
-                    '<span class="status-pill" style="background:#FAFAF8;border-color:#D4D4CE;color:#52524E;">'
+                    '<span class="status-pill" style="background:#2A2C32;border-color:#44464E;color:#FAF8F4;">'
                     '○ Valuation Only</span>'
                     '<div class="status-sub">Enter asking price to screen</div></div>'
                 )
@@ -883,9 +1286,9 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             )
 
             st.markdown(
-                f'<div class="val-header">'
+                f'<div class="val-dossier-top">'
                 f'  <div>'
-                f'    <div class="val-eyebrow">Estimated Advertised Price · {html.escape(brand_value.strip())} {html.escape(model_value.strip())} ({int(year_val)})</div>'
+                f'    <div class="val-eyebrow">Estimated Asking Price · {html.escape(brand_value.strip())} {html.escape(model_value.strip())} ({int(year_val)})</div>'
                 f'    <div class="val-price">{ui_helpers.format_short_vnd(result["price_vnd"])}</div>'
                 f'    <div class="val-exact">{ui_helpers.format_vnd(result["price_vnd"])}</div>'
                 f'  </div>'
@@ -936,9 +1339,9 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 )
             else:
                 sev_styles = {
-                    "high": ("#991B1B", "#FEF2F2", "#8F1D24"),
-                    "medium": ("#92400E", "#FFFBEB", "#B45309"),
-                    "low": ("#1E40AF", "#EFF6FF", "#1D4ED8"),
+                    "high": ("#881337", "#FFF1F2", "#7D1722"),
+                    "medium": ("#9A3412", "#FFF7ED", "#B45309"),
+                    "low": ("#1D4ED8", "#EFF6FF", "#1D4ED8"),
                 }
                 for w in warnings:
                     fg, badge_bg, border = sev_styles.get(w["severity"], sev_styles["low"])
@@ -996,14 +1399,13 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
 
 
 def _render_batch_tab(predictor: Predictor) -> None:
+    _render_section_opener(
+        "02 · Portfolio Screening",
+        "Batch CSV Valuation & Anomaly Screening",
+        note="Upload raw listings (required: brand, model, manufacture_year; optional price_vnd enables Fair/Bargain/Overpriced/Suspicious screening) or evaluate the 6-listing sample.",
+    )
+
     with st.container(border=True):
-        st.markdown(
-            '<div class="panel-header">Batch CSV Listing Screener</div>'
-            '<div class="panel-caption">Upload raw listings (required: <code>brand</code>, <code>model</code>, '
-            '<code>manufacture_year</code>; optional <code>price_vnd</code> enables anomaly classification), '
-            'or run the built-in 6-listing sample.</div>',
-            unsafe_allow_html=True,
-        )
         u_col, s_col, d_col = st.columns([2.2, 1.0, 1.0], gap="medium")
         sample_csv = ui_helpers.sample_batch_csv()
         with u_col:
@@ -1110,9 +1512,37 @@ def _render_batch_tab(predictor: Predictor) -> None:
 
 
 def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
-    top_df = tables["top_nameplates"]
+    _render_section_opener(
+        "03 · Market Intelligence",
+        "Vietnam Used-Car Market Report",
+        note="Cross-sectional liquidity, value retention, and regional asking-price indexes derived strictly from frozen training statistics (zero raw CSV reads).",
+    )
 
-    f1, f2 = st.columns([1.1, 2.4], gap="large")
+    top_df = tables["top_nameplates"]
+    n_brands = len(catalog["brands"])
+    n_provinces = len(catalog["provinces"])
+    top_nameplate = str(top_df.iloc[0]["nameplate"]) if not top_df.empty else "N/A"
+    top_count = int(top_df.iloc[0]["train_rows"]) if not top_df.empty else 0
+
+    st.markdown(
+        f'<div class="metrics-strip metrics-strip-4">'
+        f'  <div class="metric-cell"><div class="metric-cell-label">Merged Market Corpus</div>'
+        f'    <div class="metric-cell-val">100,887 listings</div>'
+        f'    <div class="metric-cell-sub">8 secondary portals · 2026-10</div></div>'
+        f'  <div class="metric-cell"><div class="metric-cell-label">Active Coverage</div>'
+        f'    <div class="metric-cell-val">{n_brands} brands · {len(top_df):,} models</div>'
+        f'    <div class="metric-cell-sub">{n_provinces} provinces indexed</div></div>'
+        f'  <div class="metric-cell"><div class="metric-cell-label">Most Liquid Nameplate</div>'
+        f'    <div class="metric-cell-val">{html.escape(top_nameplate)}</div>'
+        f'    <div class="metric-cell-sub">{top_count:,} training listings</div></div>'
+        f'  <div class="metric-cell"><div class="metric-cell-label">Grouped Deduplication</div>'
+        f'    <div class="metric-cell-val">75,496 vehicle groups</div>'
+        f'    <div class="metric-cell-sub">Zero cross-portal leakage</div></div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    f1, _ = st.columns([1.1, 2.4], gap="large")
     with f1:
         brand_filter = st.selectbox(
             "Filter Nameplates by Brand",
@@ -1132,8 +1562,8 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                     y_col="nameplate",
                     title=f"Top {len(top_slice)} Nameplates by Training Volume ({brand_filter})",
                     x_title="Training Listings",
-                    color="#8F1D24",
-                    height=410,
+                    color="#7D1722",
+                    height=415,
                 ),
                 width="stretch",
             )
@@ -1167,7 +1597,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                     y_col="brand",
                     title="Cross-Sectional Brand Retention Rate (Age 5–6 vs. Age 1–2)",
                     x_title="Median Price Ratio (higher = stronger retention)",
-                    color="#3F3F46",
+                    color="#23252A",
                     height=390,
                 ),
                 width="stretch",
@@ -1197,7 +1627,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                     title="Shrunk Province Asking-Price Index (National Median = 1.00)",
                     x_title="Relative Price Index",
                     ref_line=1.0,
-                    color="#8F1D24",
+                    color="#7D1722",
                     height=355,
                 ),
                 width="stretch",
@@ -1227,6 +1657,12 @@ def _render_model_card_tab(catalog: dict) -> None:
     quant = meta.get("quantiles") or {}
     rows = meta.get("rows") or {}
     params = meta.get("params") or {}
+
+    _render_section_opener(
+        "04 · Technical Dossier",
+        "Model Card, Validation & Structural Limitations",
+        note="Frozen v2 bundle specification, conformal prediction calibration, validation error diagnostics, and documented scope boundaries.",
+    )
 
     st.markdown(
         f'<div class="metrics-strip metrics-strip-5">'
@@ -1265,7 +1701,7 @@ def _render_model_card_tab(catalog: dict) -> None:
                     if path.exists():
                         st.image(str(path), caption=caption, width="stretch")
 
-    st.markdown('<div class="group-label" style="margin-top:1rem;">Technical Configuration &amp; Structural Limitations</div>', unsafe_allow_html=True)
+    st.markdown('<div class="group-label" style="margin-top:1.1rem;">Technical Configuration &amp; Structural Limitations</div>', unsafe_allow_html=True)
     spec_col, lim_col = st.columns([0.9, 1.6], gap="large")
     with spec_col:
         with st.container(border=True):
@@ -1324,7 +1760,7 @@ def main() -> None:
     catalog = get_catalog(str(bundle_dir))
     tables = get_market_tables(str(bundle_dir))
 
-    _render_header(emblem_logo)
+    _render_header(catalog, emblem_logo)
     _render_sidebar(catalog, horizontal_logo)
 
     tab1, tab2, tab3, tab4 = st.tabs([
