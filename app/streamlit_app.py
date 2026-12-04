@@ -85,7 +85,7 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    padding-top: 0.75rem;
+    padding-top: 1.35rem;
     padding-bottom: 2.25rem;
     max-width: 1340px;
 }
@@ -101,17 +101,17 @@ header[data-testid="stHeader"] {
     border: 1px solid var(--border-hairline);
     border-top: 3px solid var(--accent);
     border-radius: var(--radius-md);
-    padding: 0.75rem 1.1rem;
+    padding: 0.95rem 1.3rem;
     margin-bottom: 0.85rem;
 }
 .topbar-brand {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
+    gap: 1.05rem;
     min-inline-size: 0;
 }
 .topbar-crest {
-    height: 36px;
+    height: 56px;
     width: auto;
     display: block;
     flex-shrink: 0;
@@ -120,19 +120,19 @@ header[data-testid="stHeader"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 48px;
+    height: 48px;
     border-radius: var(--radius-sm);
     background: var(--accent);
     color: #FFFFFF;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 1.05rem;
     letter-spacing: 0.04em;
     flex-shrink: 0;
 }
 .topbar-divider {
     width: 1px;
-    height: 26px;
+    height: 44px;
     background: var(--border-hairline);
     flex-shrink: 0;
 }
@@ -140,36 +140,16 @@ header[data-testid="stHeader"] {
     min-inline-size: 0;
 }
 .topbar-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--ink-primary);
-    line-height: 1.25;
+    line-height: 1.2;
 }
 .topbar-sub {
-    font-size: 0.79rem;
-    color: var(--ink-muted);
-    margin-top: 0.1rem;
-}
-.topbar-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
+    font-size: 0.92rem;
     color: var(--ink-secondary);
-    font-variant-numeric: tabular-nums;
-}
-.meta-chip {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    padding: 0.2rem 0.55rem;
-    white-space: nowrap;
-}
-.meta-chip strong {
-    color: var(--ink-primary);
-    font-weight: 600;
+    margin-top: 0.18rem;
 }
 
 /* --- Restrained Underline Tabs --- */
@@ -420,7 +400,7 @@ div[data-baseweb="input"] > div,
     border-bottom: 1px solid var(--border-hairline);
     align-items: center !important;
 }
-[data-testid="stSidebarHeader"] [data-testid="stLogo"],
+[data-testid="stSidebarHeader"] [data-testid="stSidebarLogo"],
 [data-testid="stSidebarHeader"] img {
     height: 44px !important;
     max-height: 48px !important;
@@ -428,6 +408,8 @@ div[data-baseweb="input"] > div,
     width: auto !important;
     object-fit: contain;
 }
+[data-testid="stHeaderLogoContainer"],
+[data-testid="stHeaderLogo"],
 [data-testid="stHeader"] [data-testid="stLogo"] {
     display: none !important;
 }
@@ -580,9 +562,7 @@ def _ensure_state(catalog: dict) -> None:
         _apply_preset(ui_helpers.PRESETS[0], catalog)
 
 
-def _render_header(catalog: dict, emblem_path: Path | None) -> None:
-    meta = catalog["metadata"]
-    n_features = len(meta.get("features", []))
+def _render_header(emblem_path: Path | None) -> None:
     emblem_uri = ui_helpers.logo_data_uri(emblem_path)
     crest_html = (
         f'<img class="topbar-crest" src="{emblem_uri}" alt="HUST Crest" />'
@@ -596,13 +576,8 @@ def _render_header(catalog: dict, emblem_path: Path | None) -> None:
         f'    <span class="topbar-divider"></span>'
         f'    <div class="topbar-titles">'
         f'      <div class="topbar-title">Vietnam Used-Car Valuation &amp; Anomaly Screener</div>'
-        f'      <div class="topbar-sub">Hanoi University of Science and Technology · Introduction to Data Science · Group 14</div>'
+        f'      <div class="topbar-sub">Hanoi University of Science and Technology</div>'
         f'    </div>'
-        f'  </div>'
-        f'  <div class="topbar-meta">'
-        f'    <span class="meta-chip">Bundle <strong>LightGBM v2</strong> ({n_features} features)</span>'
-        f'    <span class="meta-chip">Corpus <strong>100,887</strong> listings · 8 markets</span>'
-        f'    <span class="meta-chip">Scope <strong>Advertised prices</strong> (2026-10)</span>'
         f'  </div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -611,6 +586,7 @@ def _render_header(catalog: dict, emblem_path: Path | None) -> None:
 
 def _render_sidebar(catalog: dict, horizontal_logo: Path | None) -> None:
     meta = catalog["metadata"]
+    n_features = len(meta.get("features", []))
     val_full = (meta.get("metrics") or {}).get("val_full") or {}
     val_clean = (meta.get("metrics") or {}).get("val_clean") or {}
     quant = meta.get("quantiles") or {}
@@ -623,8 +599,9 @@ def _render_sidebar(catalog: dict, horizontal_logo: Path | None) -> None:
         st.markdown('<div class="sb-section-title sb-section-title-first">Frozen Model Snapshot</div>', unsafe_allow_html=True)
         st.markdown(
             f'<table class="kv-table">'
-            f'<tr><td class="kv-key">Estimator</td><td class="kv-val">LightGBM v2</td></tr>'
-            f'<tr><td class="kv-key">Feature Count</td><td class="kv-val">{len(meta.get("features", []))}</td></tr>'
+            f'<tr><td class="kv-key">Bundle</td><td class="kv-val">LightGBM v2 ({n_features} features)</td></tr>'
+            f'<tr><td class="kv-key">Corpus</td><td class="kv-val">100,887 listings · 8 markets</td></tr>'
+            f'<tr><td class="kv-key">Price Scope</td><td class="kv-val">Advertised (2026-10)</td></tr>'
             f'<tr><td class="kv-key">Train / Val Split</td><td class="kv-val">{rows.get("train", 0):,} / {rows.get("val", 0):,}</td></tr>'
             f'<tr><td class="kv-key">Val R² (log)</td><td class="kv-val">{val_full.get("r2_log", 0):.4f}</td></tr>'
             f'<tr><td class="kv-key">Val MAPE (all)</td><td class="kv-val">{val_full.get("mape", 0):.2%}</td></tr>'
@@ -1339,7 +1316,7 @@ def main() -> None:
     catalog = get_catalog(str(bundle_dir))
     tables = get_market_tables(str(bundle_dir))
 
-    _render_header(catalog, emblem_logo)
+    _render_header(emblem_logo)
     _render_sidebar(catalog, horizontal_logo)
 
     tab1, tab2, tab3, tab4 = st.tabs([
