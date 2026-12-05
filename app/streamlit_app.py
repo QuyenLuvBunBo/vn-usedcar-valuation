@@ -503,18 +503,26 @@ header[data-testid="stHeader"] {
     border-radius: var(--radius-md) !important;
     box-shadow: none !important;
 }
-[class*="st-key-balanced_"] [data-testid="stColumn"] {
+[class*="st-key-balanced_"] > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     background: var(--bg-surface) !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: var(--radius-md) !important;
     padding: 1.05rem 1.15rem !important;
     box-shadow: none !important;
 }
-[class*="st-key-model_spec_row"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"],
+[class*="st-key-model_spec_row"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
 [class*="st-key-model_spec_row"] [data-testid="stElementContainer"]:has(.limits-grid),
 [data-testid="stMarkdownContainer"]:has(.limits-grid) {
+    flex: 1 1 auto !important;
     height: 100% !important;
     margin-bottom: 0 !important;
+}
+[class*="st-key-model_spec_row"] .kv-table td {
+    padding: 0.28rem 0;
 }
 
 div[data-baseweb="select"] > div,
@@ -1676,22 +1684,19 @@ def _render_batch_tab(predictor: Predictor) -> None:
         }
 
         with right_b:
-            h_col, btn_col = st.columns([2.2, 1.0], vertical_alignment="center")
-            with h_col:
+            with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
                 st.markdown(
-                    f'<div class="panel-header">Screened Listings ({len(view):,} shown)</div>',
+                    f'<div class="panel-header" style="margin-bottom:0;">Screened Listings ({len(view):,} shown)</div>',
                     unsafe_allow_html=True,
                 )
-            with btn_col:
                 st.download_button(
                     "Export Scored CSV",
                     data=scored.to_csv(index=False).encode("utf-8-sig"),
                     file_name=f"scored_{source_name or 'listings.csv'}",
                     mime="text/csv",
-                    width="stretch",
                 )
-            st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
-            st.dataframe(view, width="stretch", height=360, hide_index=True, column_config=col_cfg)
+            st.markdown("<div style='height:0.45rem;'></div>", unsafe_allow_html=True)
+            st.dataframe(view, width="stretch", height=368, hide_index=True, column_config=col_cfg)
 
 
 def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
