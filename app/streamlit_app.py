@@ -494,11 +494,27 @@ header[data-testid="stHeader"] {
 }
 
 /* --- Bordered Panels & Form Controls (shadcn-inspired, restrained) --- */
+[data-testid="stHorizontalBlock"] {
+    align-items: stretch !important;
+}
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline) !important;
     border-radius: var(--radius-md) !important;
     box-shadow: none !important;
+}
+[class*="st-key-balanced_"] [data-testid="stColumn"] {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 1.05rem 1.15rem !important;
+    box-shadow: none !important;
+}
+[class*="st-key-model_spec_row"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"],
+[class*="st-key-model_spec_row"] [data-testid="stElementContainer"]:has(.limits-grid),
+[data-testid="stMarkdownContainer"]:has(.limits-grid) {
+    height: 100% !important;
+    margin-bottom: 0 !important;
 }
 
 div[data-baseweb="select"] > div,
@@ -835,13 +851,28 @@ div[data-baseweb="input"] > div,
 }
 
 /* --- Model Card Limitations Grid --- */
+.limits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    height: 100%;
+    align-items: stretch;
+}
 .limit-box {
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     border-top: 2px solid var(--gold);
     border-radius: var(--radius-md);
     padding: 0.95rem 1.05rem;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+@media (max-width: 780px) {
+    .limits-grid {
+        grid-template-columns: 1fr;
+    }
 }
 .limit-num {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -1170,7 +1201,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
         note="Adjust any specification below to recompute point price, conformal interval, and structural warnings in real time.",
     )
 
-    left_col, right_col = st.columns([0.92, 1.38], gap="large")
+    left_col, right_col = st.columns([0.95, 1.45], gap="large")
 
     with left_col:
         with st.container(border=True):
@@ -1556,7 +1587,7 @@ def _render_batch_tab(predictor: Predictor) -> None:
     )
 
     with st.container(border=True):
-        u_col, s_col, d_col = st.columns([2.2, 1.0, 1.0], gap="medium")
+        u_col, s_col, d_col = st.columns([2.2, 1.0, 1.0], gap="medium", vertical_alignment="center")
         sample_csv = ui_helpers.sample_batch_csv()
         with u_col:
             uploaded = st.file_uploader("Upload listings CSV", type=["csv"], key="batch_uploader", label_visibility="collapsed")
@@ -1613,9 +1644,9 @@ def _render_batch_tab(predictor: Predictor) -> None:
         unsafe_allow_html=True,
     )
 
-    left_b, right_b = st.columns([0.92, 2.08], gap="large")
-    with left_b:
-        with st.container(border=True):
+    with st.container(key="balanced_batch_pair"):
+        left_b, right_b = st.columns([1.0, 2.0], gap="large", border=True)
+        with left_b:
             st.markdown('<div class="panel-header">Classification Mix</div>', unsafe_allow_html=True)
             st.plotly_chart(charts.batch_assessment_figure(summary), width="stretch")
             label_opts = sorted({v for v in scored["assessment"].fillna("").astype(str) if v})
@@ -1627,26 +1658,25 @@ def _render_batch_tab(predictor: Predictor) -> None:
             )
             warn_only = st.checkbox("Show only rows with warnings", value=False, key="batch_warn_only")
 
-    view = scored.copy()
-    if "manufacture_year" in view.columns:
-        view["manufacture_year"] = pd.to_numeric(view["manufacture_year"], errors="coerce").round().astype("Int64")
-    if label_opts and selected_labels:
-        view = view[view["assessment"].fillna("").isin(selected_labels) | (view["assessment"].fillna("") == "")]
-    if warn_only:
-        view = view[view["warnings"].fillna("").str.strip() != ""]
+        view = scored.copy()
+        if "manufacture_year" in view.columns:
+            view["manufacture_year"] = pd.to_numeric(view["manufacture_year"], errors="coerce").round().astype("Int64")
+        if label_opts and selected_labels:
+            view = view[view["assessment"].fillna("").isin(selected_labels) | (view["assessment"].fillna("") == "")]
+        if warn_only:
+            view = view[view["warnings"].fillna("").str.strip() != ""]
 
-    col_cfg = {
-        "manufacture_year": st.column_config.NumberColumn("Year", format="%d", alignment="right"),
-        "mileage_km": st.column_config.NumberColumn("Odometer (km)", format="localized", alignment="right"),
-        "asking_vnd": st.column_config.NumberColumn("Asking (VND)", format="localized", alignment="right"),
-        "price_vnd": st.column_config.NumberColumn("Estimated (VND)", format="localized", alignment="right"),
-        "p10_vnd": st.column_config.NumberColumn("P10 (VND)", format="localized", alignment="right"),
-        "p90_vnd": st.column_config.NumberColumn("P90 (VND)", format="localized", alignment="right"),
-    }
+        col_cfg = {
+            "manufacture_year": st.column_config.NumberColumn("Year", format="%d", alignment="right"),
+            "mileage_km": st.column_config.NumberColumn("Odometer (km)", format="localized", alignment="right"),
+            "asking_vnd": st.column_config.NumberColumn("Asking (VND)", format="localized", alignment="right"),
+            "price_vnd": st.column_config.NumberColumn("Estimated (VND)", format="localized", alignment="right"),
+            "p10_vnd": st.column_config.NumberColumn("P10 (VND)", format="localized", alignment="right"),
+            "p90_vnd": st.column_config.NumberColumn("P90 (VND)", format="localized", alignment="right"),
+        }
 
-    with right_b:
-        with st.container(border=True):
-            h_col, btn_col = st.columns([2.2, 1.0])
+        with right_b:
+            h_col, btn_col = st.columns([2.2, 1.0], vertical_alignment="center")
             with h_col:
                 st.markdown(
                     f'<div class="panel-header">Screened Listings ({len(view):,} shown)</div>',
@@ -1661,7 +1691,7 @@ def _render_batch_tab(predictor: Predictor) -> None:
                     width="stretch",
                 )
             st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
-            st.dataframe(view, width="stretch", hide_index=True, column_config=col_cfg)
+            st.dataframe(view, width="stretch", height=360, hide_index=True, column_config=col_cfg)
 
 
 def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
@@ -1705,9 +1735,9 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
     filtered = top_df if brand_filter == "All Brands" else top_df[top_df["brand"] == brand_filter]
     top_slice = filtered.head(15).copy()
 
-    c_bar, c_tbl = st.columns([1.28, 1.02], gap="large")
-    with c_bar:
-        with st.container(border=True):
+    with st.container(key="balanced_market_1"):
+        c_bar, c_tbl = st.columns(2, gap="large", border=True)
+        with c_bar:
             st.plotly_chart(
                 charts.horizontal_bar_figure(
                     top_slice,
@@ -1716,12 +1746,11 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                     title=f"Top {len(top_slice)} Nameplates by Training Volume ({brand_filter})",
                     x_title="Training Listings",
                     color="#7D1722",
-                    height=415,
+                    height=410,
                 ),
                 width="stretch",
             )
-    with c_tbl:
-        with st.container(border=True):
+        with c_tbl:
             st.markdown('<div class="panel-header">Nameplate Volume &amp; Median Price</div>', unsafe_allow_html=True)
             display_tbl = top_slice[["nameplate", "train_rows", "median_price_vnd"]].rename(columns={
                 "nameplate": "Nameplate",
@@ -1731,7 +1760,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
             st.dataframe(
                 display_tbl,
                 width="stretch",
-                height=372,
+                height=368,
                 hide_index=True,
                 column_config={
                     "Train Ads": st.column_config.NumberColumn(format="localized", alignment="right"),
@@ -1739,9 +1768,10 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                 },
             )
 
-    m1, m2 = st.columns(2, gap="large")
-    with m1:
-        with st.container(border=True):
+    st.markdown("<div style='height:0.45rem;'></div>", unsafe_allow_html=True)
+    with st.container(key="balanced_market_2"):
+        m1, m2 = st.columns(2, gap="large", border=True)
+        with m1:
             ret_df = tables["brand_retention"].head(15)
             st.plotly_chart(
                 charts.horizontal_bar_figure(
@@ -1751,7 +1781,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                     title="Cross-Sectional Brand Retention Rate (Age 5–6 vs. Age 1–2)",
                     x_title="Median Price Ratio (higher = stronger retention)",
                     color="#23252A",
-                    height=390,
+                    height=385,
                 ),
                 width="stretch",
             )
@@ -1759,8 +1789,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                 "Cross-sectional ratio across distinct vehicles listed in 2026-10 "
                 "(brands with >= 20 listings in both age bands), not a single-car lifecycle trace."
             )
-    with m2:
-        with st.container(border=True):
+        with m2:
             prov_view = st.radio(
                 "Province Index View",
                 options=["Top 15 Highest-Priced", "Bottom 10 Lowest-Priced"],
@@ -1781,9 +1810,12 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                     x_title="Relative Price Index",
                     ref_line=1.0,
                     color="#7D1722",
-                    height=355,
+                    height=332,
                 ),
                 width="stretch",
+            )
+            st.caption(
+                "Empirical-Bayes shrinkage pulls small-sample provinces toward the national median (1.00)."
             )
 
     with st.expander("Exploratory Data Analysis Archive (100,887 Merged Listings)"):
@@ -1855,44 +1887,44 @@ def _render_model_card_tab(catalog: dict) -> None:
                         st.image(str(path), caption=caption, width="stretch")
 
     st.markdown('<div class="group-label" style="margin-top:1.1rem;">Technical Configuration &amp; Structural Limitations</div>', unsafe_allow_html=True)
-    spec_col, lim_col = st.columns([0.9, 1.6], gap="large")
-    with spec_col:
-        with st.container(border=True):
-            st.markdown('<div class="panel-header">Bundle Specification</div>', unsafe_allow_html=True)
-            st.markdown(
-                f'<table class="kv-table">'
-                f'<tr><td class="kv-key">Architecture</td><td class="kv-val">LightGBM Regressor</td></tr>'
-                f'<tr><td class="kv-key">Training Corpus</td><td class="kv-val">100,887 listings · 8 markets</td></tr>'
-                f'<tr><td class="kv-key">Target</td><td class="kv-val"><code>{html.escape(str(meta.get("target", "log1p(price_vnd)")))}</code></td></tr>'
-                f'<tr><td class="kv-key">Sample Weighting</td><td class="kv-val">1/k repeat ads ({meta.get("metrics", {}).get("weighted_rows", 0):,} rows)</td></tr>'
-                f'<tr><td class="kv-key">Trees / LR / Leaves</td><td class="kv-val">{params.get("n_estimators", 300)} / {params.get("learning_rate", 0.06)} / {params.get("num_leaves", 63)}</td></tr>'
-                f'<tr><td class="kv-key">OOF Calibration Shifts</td><td class="kv-val">{quant.get("calibration", {}).get("shift_low_log", 0):+.4f} / {quant.get("calibration", {}).get("shift_high_log", 0):+.4f}</td></tr>'
-                f'<tr><td class="kv-key">Serving Parity</td><td class="kv-val">9.54e-09 max rel. error</td></tr>'
-                f'</table>',
-                unsafe_allow_html=True,
-            )
+    with st.container(key="model_spec_row"):
+        spec_col, lim_col = st.columns([1.0, 1.65], gap="large", vertical_alignment="top")
+        with spec_col:
+            with st.container(border=True, height="stretch"):
+                st.markdown('<div class="panel-header">Bundle Specification</div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<table class="kv-table">'
+                    f'<tr><td class="kv-key">Architecture</td><td class="kv-val">LightGBM Regressor</td></tr>'
+                    f'<tr><td class="kv-key">Feature Count</td><td class="kv-val">{len(meta.get("features", []))} (7 interactions + 6 aggregates)</td></tr>'
+                    f'<tr><td class="kv-key">Training Corpus</td><td class="kv-val">100,887 listings · 8 markets</td></tr>'
+                    f'<tr><td class="kv-key">Snapshot Window</td><td class="kv-val">2026-10-29 / 2026-10-30</td></tr>'
+                    f'<tr><td class="kv-key">Target</td><td class="kv-val"><code>{html.escape(str(meta.get("target", "log1p(price_vnd)")))}</code></td></tr>'
+                    f'<tr><td class="kv-key">Sample Weighting</td><td class="kv-val">1/k repeat ads ({meta.get("metrics", {}).get("weighted_rows", 0):,} rows)</td></tr>'
+                    f'<tr><td class="kv-key">Trees / LR / Leaves</td><td class="kv-val">{params.get("n_estimators", 300)} / {params.get("learning_rate", 0.06)} / {params.get("num_leaves", 63)}</td></tr>'
+                    f'<tr><td class="kv-key">OOF Calibration Shifts</td><td class="kv-val">{quant.get("calibration", {}).get("shift_low_log", 0):+.4f} / {quant.get("calibration", {}).get("shift_high_log", 0):+.4f}</td></tr>'
+                    f'<tr><td class="kv-key">Serving Parity</td><td class="kv-val">9.54e-09 max rel. error</td></tr>'
+                    f'</table>',
+                    unsafe_allow_html=True,
+                )
 
-    with lim_col:
-        limits = [
-            ("01", "Advertised vs. Transaction Price",
-             "All 100,887 records capture seller asking prices from one snapshot (2026-10-29/30); agreed transaction prices are never published."),
-            ("02", "Missing Specs & Vehicle History",
-             "Engine capacity (61.2%) and trim (55.7%) are frequently absent upstream, and listings carry no accident, flood, or service history."),
-            ("03", "Sub-300M Ad Noise",
-             "Listings under 300M VND show 21.9% MAPE overall vs. 16.0% after removing deposit baits and placeholder odometers."),
-            ("04", "Sparse & Unseen Nameplates",
-             "Zero-shot nameplates (2.3% of val) reach 29.8% MAPE and 51% band coverage; the screener flags these explicitly."),
-        ]
-        for idx in range(0, len(limits), 2):
-            c_a, c_b = st.columns(2, gap="medium")
-            for col, (num, title, body) in zip((c_a, c_b), limits[idx:idx + 2]):
-                with col:
-                    st.markdown(
-                        f'<div class="limit-box"><div class="limit-num">LIMITATION {num}</div>'
-                        f'<div class="limit-title">{title}</div>'
-                        f'<p class="limit-body">{body}</p></div>',
-                        unsafe_allow_html=True,
-                    )
+        with lim_col:
+            limits = [
+                ("01", "Advertised vs. Transaction Price",
+                 "All 100,887 records capture seller asking prices from one snapshot (2026-10-29/30); agreed transaction prices are never published."),
+                ("02", "Missing Specs & Vehicle History",
+                 "Engine capacity (61.2%) and trim (55.7%) are frequently absent upstream, and listings carry no accident, flood, or service history."),
+                ("03", "Sub-300M Ad Noise",
+                 "Listings under 300M VND show 21.9% MAPE overall vs. 16.0% after removing deposit baits and placeholder odometers."),
+                ("04", "Sparse & Unseen Nameplates",
+                 "Zero-shot nameplates (2.3% of val) reach 29.8% MAPE and 51% band coverage; the screener flags these explicitly."),
+            ]
+            cards_html = "".join(
+                f'<div class="limit-box"><div class="limit-num">LIMITATION {num}</div>'
+                f'<div class="limit-title">{title}</div>'
+                f'<p class="limit-body">{body}</p></div>'
+                for num, title, body in limits
+            )
+            st.markdown(f'<div class="limits-grid">{cards_html}</div>', unsafe_allow_html=True)
 
 
 def main() -> None:
