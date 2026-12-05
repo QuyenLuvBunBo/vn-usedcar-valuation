@@ -460,7 +460,7 @@ header[data-testid="stHeader"] {
 }
 .sc-body {
     padding: 0.7rem 0.85rem 0.75rem 0.85rem;
-    min-block-size: 5.15rem;
+    min-block-size: 5.65rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -734,7 +734,13 @@ div[data-baseweb="input"] > div,
     background: #F0FDF4;
     border: 1px solid #BBF7D0;
     border-radius: var(--radius-sm);
-    padding: 0.55rem 0.8rem;
+    padding: 0.6rem 0.85rem;
+    margin: 0.2rem 0 0.25rem 0;
+}
+[data-testid="stMarkdownContainer"]:has(.diag-ok),
+[data-testid="stMarkdownContainer"]:has(.diag-row),
+[data-testid="stMarkdownContainer"]:has(.kv-table) {
+    margin-bottom: 0 !important;
 }
 .diag-row {
     border-left: 3px solid;
@@ -931,6 +937,10 @@ def _apply_preset(preset: dict, catalog: dict) -> None:
     st.session_state["ui_origin"] = rec.get("origin") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_seller"] = rec.get("seller_type") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_active_preset"] = preset["id"]
+
+
+def _clear_active_preset() -> None:
+    st.session_state["ui_active_preset"] = None
 
 
 def _ensure_state(catalog: dict) -> None:
@@ -1179,6 +1189,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 "Brand",
                 options=brand_options,
                 key="ui_brand",
+                on_change=_clear_active_preset,
                 format_func=lambda b: (
                     b if b == ui_helpers.CUSTOM_BRAND_OPTION
                     else f"{b} ({catalog['brand_totals'].get(b, 0):,})"
@@ -1186,8 +1197,18 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             )
 
             if selected_brand == ui_helpers.CUSTOM_BRAND_OPTION:
-                brand_value = st.text_input("Custom brand name", key="ui_custom_brand", placeholder="e.g. Chery")
-                model_value = st.text_input("Model name", key="ui_custom_model", placeholder="e.g. Tiggo 7 Pro")
+                brand_value = st.text_input(
+                    "Custom brand name",
+                    key="ui_custom_brand",
+                    placeholder="e.g. Chery",
+                    on_change=_clear_active_preset,
+                )
+                model_value = st.text_input(
+                    "Model name",
+                    key="ui_custom_model",
+                    placeholder="e.g. Tiggo 7 Pro",
+                    on_change=_clear_active_preset,
+                )
             else:
                 brand_value = selected_brand
                 model_pairs = catalog["models_by_brand"].get(selected_brand, [])
@@ -1199,13 +1220,19 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                     "Model",
                     options=model_options,
                     key="ui_model",
+                    on_change=_clear_active_preset,
                     format_func=lambda m: (
                         m if m == ui_helpers.CUSTOM_MODEL_OPTION
                         else f"{m} ({model_counts.get(m, 0):,})"
                     ),
                 )
                 if selected_model == ui_helpers.CUSTOM_MODEL_OPTION:
-                    model_value = st.text_input("Custom model name", key="ui_custom_model", placeholder="e.g. Yaris Cross")
+                    model_value = st.text_input(
+                        "Custom model name",
+                        key="ui_custom_model",
+                        placeholder="e.g. Yaris Cross",
+                        on_change=_clear_active_preset,
+                    )
                 else:
                     model_value = selected_model
 
@@ -1213,6 +1240,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 "Sub-model / Trim (optional)",
                 key="ui_trim",
                 placeholder="e.g. 2.0L Luxury, 1.4 AT Đặc biệt, 1.8HV",
+                on_change=_clear_active_preset,
             )
 
             st.markdown('<div class="group-label">Usage &amp; Market Location</div>', unsafe_allow_html=True)
@@ -1224,6 +1252,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                     max_value=2035,
                     step=1,
                     key="ui_year",
+                    on_change=_clear_active_preset,
                 )
             with c2:
                 mileage_val = st.number_input(
@@ -1232,6 +1261,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                     step=5000.0,
                     key="ui_mileage",
                     placeholder="Auto-impute if blank",
+                    on_change=_clear_active_preset,
                 )
 
             c3, c4 = st.columns(2)
@@ -1239,13 +1269,23 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             if st.session_state["ui_transmission"] not in trans_options:
                 st.session_state["ui_transmission"] = ui_helpers.AUTO_IMPUTE_LABEL
             with c3:
-                trans_val = st.selectbox("Transmission", options=trans_options, key="ui_transmission")
+                trans_val = st.selectbox(
+                    "Transmission",
+                    options=trans_options,
+                    key="ui_transmission",
+                    on_change=_clear_active_preset,
+                )
 
             prov_options = [ui_helpers.AUTO_IMPUTE_LABEL] + list(catalog["provinces"])
             if st.session_state["ui_province"] not in prov_options:
                 st.session_state["ui_province"] = ui_helpers.AUTO_IMPUTE_LABEL
             with c4:
-                prov_val = st.selectbox("Location Province", options=prov_options, key="ui_province")
+                prov_val = st.selectbox(
+                    "Location Province",
+                    options=prov_options,
+                    key="ui_province",
+                    on_change=_clear_active_preset,
+                )
 
             st.markdown('<div class="group-label">Listing Price Check</div>', unsafe_allow_html=True)
             asking_val = st.number_input(
@@ -1255,6 +1295,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 key="ui_asking",
                 placeholder="Leave blank for valuation only",
                 help="Supply an asking price to classify Fair / Bargain / Overpriced / Suspicious.",
+                on_change=_clear_active_preset,
             )
 
             with st.expander("Technical & seller attributes (optional)"):
@@ -1267,6 +1308,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                         step=0.1,
                         key="ui_engine",
                         placeholder="Auto-parse / impute",
+                        on_change=_clear_active_preset,
                     )
                 with a2:
                     seats_val = st.number_input(
@@ -1276,6 +1318,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                         step=1,
                         key="ui_seats",
                         placeholder="Auto-impute",
+                        on_change=_clear_active_preset,
                     )
 
                 a3, a4 = st.columns(2)
@@ -1286,9 +1329,19 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 if st.session_state["ui_fuel"] not in fuel_opts:
                     st.session_state["ui_fuel"] = ui_helpers.AUTO_IMPUTE_LABEL
                 with a3:
-                    body_val = st.selectbox("Body Type", options=body_opts, key="ui_body")
+                    body_val = st.selectbox(
+                        "Body Type",
+                        options=body_opts,
+                        key="ui_body",
+                        on_change=_clear_active_preset,
+                    )
                 with a4:
-                    fuel_val = st.selectbox("Fuel Type", options=fuel_opts, key="ui_fuel")
+                    fuel_val = st.selectbox(
+                        "Fuel Type",
+                        options=fuel_opts,
+                        key="ui_fuel",
+                        on_change=_clear_active_preset,
+                    )
 
                 a5, a6 = st.columns(2)
                 origin_opts = [ui_helpers.AUTO_IMPUTE_LABEL] + list(catalog["categories"].get("origin", []))
@@ -1298,9 +1351,19 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 if st.session_state["ui_seller"] not in seller_opts:
                     st.session_state["ui_seller"] = ui_helpers.AUTO_IMPUTE_LABEL
                 with a5:
-                    origin_val = st.selectbox("Origin", options=origin_opts, key="ui_origin")
+                    origin_val = st.selectbox(
+                        "Origin",
+                        options=origin_opts,
+                        key="ui_origin",
+                        on_change=_clear_active_preset,
+                    )
                 with a6:
-                    seller_val = st.selectbox("Seller Type", options=seller_opts, key="ui_seller")
+                    seller_val = st.selectbox(
+                        "Seller Type",
+                        options=seller_opts,
+                        key="ui_seller",
+                        on_change=_clear_active_preset,
+                    )
 
     with right_col:
         if not brand_value.strip() or not model_value.strip():
