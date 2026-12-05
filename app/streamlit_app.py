@@ -10,6 +10,7 @@ Run:
 from __future__ import annotations
 
 import html
+import json
 import sys
 from pathlib import Path
 
@@ -85,6 +86,13 @@ html, body, [class*="css"] {
 [data-testid="stAppViewContainer"] {
     background-color: var(--bg-canvas);
     scrollbar-gutter: stable;
+}
+
+/* Remove Streamlit's default stale-element fade when switching tabs or rerunning */
+[data-stale="true"],
+[data-testid="stElementContainer"][data-stale="true"] {
+    opacity: 1 !important;
+    transition: none !important;
 }
 
 /* Hide Streamlit deployment chrome & collapsed-sidebar duplicate logo */
@@ -942,6 +950,70 @@ def load_image_uri(path_str: str | None) -> str | None:
     return ui_helpers.logo_data_uri(Path(path_str))
 
 
+@st.cache_data(show_spinner=False)
+def cached_what_if_year(
+    bundle_path: str,
+    record_json: str,
+    year_min: int,
+    year_max: int,
+    span: int = 3,
+) -> pd.DataFrame:
+    predictor = load_predictor(bundle_path)
+    record = json.loads(record_json)
+    return ui_helpers.what_if_year_curve(
+        predictor,
+        record,
+        year_min=year_min,
+        year_max=year_max,
+        span=span,
+    )
+
+
+@st.cache_data(show_spinner=False)
+def cached_what_if_mileage(bundle_path: str, record_json: str) -> pd.DataFrame:
+    predictor = load_predictor(bundle_path)
+    record = json.loads(record_json)
+    return ui_helpers.what_if_mileage_curve(predictor, record)
+
+
+_FORM_STATE_KEYS = (
+    "ui_brand",
+    "ui_custom_brand",
+    "ui_model",
+    "ui_custom_model",
+    "ui_trim",
+    "ui_year",
+    "ui_mileage",
+    "ui_transmission",
+    "ui_province",
+    "ui_asking",
+    "ui_engine",
+    "ui_body",
+    "ui_fuel",
+    "ui_seats",
+    "ui_origin",
+    "ui_seller",
+    "ui_active_preset",
+)
+_MARKET_STATE_KEYS = ("market_brand_filter", "market_prov_view")
+
+
+def _save_form_snapshot() -> None:
+    saved = dict(st.session_state.get("_saved_form") or {})
+    for key in _FORM_STATE_KEYS:
+        if key in st.session_state:
+            saved[key] = st.session_state[key]
+    st.session_state["_saved_form"] = saved
+
+
+def _save_market_snapshot() -> None:
+    saved = dict(st.session_state.get("_saved_market") or {})
+    for key in _MARKET_STATE_KEYS:
+        if key in st.session_state:
+            saved[key] = st.session_state[key]
+    st.session_state["_saved_market"] = saved
+
+
 def _apply_preset(preset: dict, catalog: dict) -> None:
     rec = preset["record"]
     brand = rec["brand"]
@@ -976,14 +1048,21 @@ def _apply_preset(preset: dict, catalog: dict) -> None:
     st.session_state["ui_origin"] = rec.get("origin") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_seller"] = rec.get("seller_type") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_active_preset"] = preset["id"]
+    _save_form_snapshot()
 
 
 def _clear_active_preset() -> None:
     st.session_state["ui_active_preset"] = None
+    _save_form_snapshot()
 
 
 def _ensure_state(catalog: dict) -> None:
-    if "ui_brand" not in st.session_state:
+    saved = st.session_state.get("_saved_form")
+    if isinstance(saved, dict) and "ui_brand" in saved:
+        for key in _FORM_STATE_KEYS:
+            if key not in st.session_state and key in saved:
+                st.session_state[key] = saved[key]
+    elif "ui_brand" not in st.session_state:
         _apply_preset(ui_helpers.PRESETS[0], catalog)
 
 
@@ -1404,6 +1483,8 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                         on_change=_clear_active_preset,
                     )
 
+    _save_form_snapshot()
+
     with right_col:
         if not brand_value.strip() or not model_value.strip():
             with st.container(border=True):
@@ -1548,15 +1629,17 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
         with st.container(border=True):
             st.markdown('<div class="panel-header">Analytical Sensitivity &amp; Inference Trace</div>', unsafe_allow_html=True)
             trace = result.get("trace", {})
+            record_json = json.dumps(record, sort_keys=True, ensure_ascii=False)
+            bundle_str = str(DEFAULT_BUNDLE)
             sub_yr, sub_km, sub_trace = st.tabs([
                 "Depreciation (Year)",
                 "Usage (Odometer)",
                 "Inference Trace",
             ])
             with sub_yr:
-                yr_df = ui_helpers.what_if_year_curve(
-                    predictor,
-                    record,
+                yr_df = cached_what_if_year(
+                    bundle_str,
+                    record_json,
                     year_min=catalog["year_min"],
                     year_max=catalog["capture_year"],
                     span=3,
@@ -1566,7 +1649,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                     width="stretch",
                 )
             with sub_km:
-                km_df = ui_helpers.what_if_mileage_curve(predictor, record)
+                km_df = cached_what_if_mileage(bundle_str, record_json)
                 cur_km = int(round(mileage_val)) if mileage_val is not None and 100 < mileage_val < 900_000 else None
                 st.plotly_chart(
                     charts.what_if_figure(km_df, "mileage_km", "Odometer (km)", cur_km),
@@ -1700,6 +1783,12 @@ def _render_batch_tab(predictor: Predictor) -> None:
 
 
 def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
+    saved_market = st.session_state.get("_saved_market")
+    if isinstance(saved_market, dict):
+        for key in _MARKET_STATE_KEYS:
+            if key not in st.session_state and key in saved_market:
+                st.session_state[key] = saved_market[key]
+
     _render_section_opener(
         "03 · Market Intelligence",
         "Vietnam Used-Car Market Report",
@@ -1736,6 +1825,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
             "Filter Nameplates by Brand",
             options=["All Brands"] + list(catalog["brands"]),
             key="market_brand_filter",
+            on_change=_save_market_snapshot,
         )
     filtered = top_df if brand_filter == "All Brands" else top_df[top_df["brand"] == brand_filter]
     top_slice = filtered.head(15).copy()
@@ -1800,6 +1890,7 @@ def _render_market_tab(catalog: dict, tables: dict[str, pd.DataFrame]) -> None:
                 options=["Top 15 Highest-Priced", "Bottom 10 Lowest-Priced"],
                 horizontal=True,
                 key="market_prov_view",
+                on_change=_save_market_snapshot,
             )
             prov_df = (
                 tables["province_index"].head(15)
@@ -1966,13 +2057,17 @@ def main() -> None:
         bind="query-params",
     )
     with tab1:
-        _render_valuation_tab(predictor, catalog)
+        if tab1.open:
+            _render_valuation_tab(predictor, catalog)
     with tab2:
-        _render_batch_tab(predictor)
+        if tab2.open:
+            _render_batch_tab(predictor)
     with tab3:
-        _render_market_tab(catalog, tables)
+        if tab3.open:
+            _render_market_tab(catalog, tables)
     with tab4:
-        _render_model_card_tab(catalog)
+        if tab4.open:
+            _render_model_card_tab(catalog)
 
 
 if __name__ == "__main__":
