@@ -53,3 +53,6 @@ jobs:
           python -m tools.model_extras --help
           python -m tools.cardinality_study --help
           python -m tools.check_intervals --help
+          python -m tools.readiness_check --help
+          python -m tools.live_blind_test --help
+          python -m tools.model_figures --help

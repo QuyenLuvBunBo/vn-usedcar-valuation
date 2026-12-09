@@ -65,6 +65,25 @@ fitted, so no validation row leaks into training.
 `trim_rank` on train: base 1,626 · mid 4,738 · top 6,969 · unknown 56,911. `model_canonical` cuts
 3,243 model levels to 2,238 while keeping the original `model` column beside it.
 
+**Permutation importance (30-feature v2 model, 4,000-row val slice, 5 shuffles — `docs/figures/fig9_feature_importance_v2.png`):**
+
+| Rank | Feature | Importance (log RMSE) | sd |
+|---:|---|---:|---:|
+| 1 | `brand_age_band` | 0.6381 | 0.0929 |
+| 2 | `model_canonical` | 0.3538 | 0.0611 |
+| 3 | `manufacture_year` | 0.2675 | 0.0273 |
+| 4 | `transmission` | 0.1071 | 0.0209 |
+| 5 | `model_group` | 0.0871 | 0.0189 |
+| 6 | `engine_capacity_parsed` | 0.0778 | 0.0137 |
+| 7 | `source_platform` | 0.0759 | 0.0218 |
+| 8 | `mileage_km` | 0.0701 | 0.0182 |
+| 9 | `body_type` | 0.0700 | 0.0238 |
+| 10 | `seats` | 0.0634 | 0.0155 |
+| 11 | `model` | 0.0615 | 0.0161 |
+| 12 | `engine_capacity` | 0.0604 | 0.0231 |
+
+The v2 additions earn their place directly: `model_canonical` ranks 2nd (0.3538), `engine_capacity_parsed` ranks 6th (0.0778, overtaking raw `engine_capacity` at 0.0604), and `variant_tokens` / `trim_missing` / `trim_rank` add fine-grained trim separation (`trim_rank` top vs unknown MAPE: 6.2% vs 12.1%).
+
 
 ## 4. Generalisation — a nameplate the model never saw
 
@@ -116,8 +135,12 @@ a holdout.
 
 Reference points: the canary floor is R²(log) 0.946 / MAPE 11.6 %; the best v1 benchmark on val is
 R²(log) 0.9471 / MAPE 11.4 % (clean 10.3 %). The **one** v1 test evaluation (14,980 rows) records
-R²(log) 0.9487, MAPE **10.9 %**, clean **10.1 %**. **v2 has not been evaluated on test** — the test split
-is spent once at the freeze, and these val numbers are the ones the bundle ships with.
+R²(log) 0.9487, MAPE **10.9 %**, clean **10.1 %**.
+
+**Hold-out protocol (v1 test vs. v2 val):** `test` (`14,980` rows) was evaluated once at the Week 3
+freeze (`docs/test_evaluation.md`). Week 4 (`v2`) kept `test` untouched to prevent adaptive hold-out
+leakage and measured every feature, weighting, and backfill step on the fixed `14,964`-row `val`
+split (`docs/figures/fig6_benchmark_models.png`, `docs/figures/fig7_predicted_vs_asking.png`).
 
 ## 7. Error analysis — where it is weak
 
@@ -133,7 +156,8 @@ Three failure modes are structural and cannot be tuned away: deposit-style askin
 manipulation, and import/salvage status (`docs/error_audit_25.md`). By price band, MAPE is
 **7.8 %** in the 300–700 M mainstream bands, **21.9 %** under 300 M (16.0 % after dropping flagged ads),
 and **11.4 %** at 2 B+. By group thickness it is 10.2 % for 200+ train rows and **29.8 %** for unseen
-nameplates. The full slice table and the band-coverage numbers are in `docs/readiness_v2.md`.
+nameplates. The full slice table and the band-coverage numbers are in `docs/readiness_v2.md` and
+summarised visually in `docs/figures/fig8_error_and_coverage_by_band.png`.
 
 ## Reproduce
 
@@ -147,6 +171,7 @@ python -m src.features.extend --write --cohort-dir data/master/v2
 python -m tools.model_gate --features data/master/v2/train_features_full.csv --quiet
 python -m tools.live_blind_test
 python -m tools.readiness_check --rows 120
+python -m tools.model_figures
 python -m unittest discover -s tests -t .
 ```
 

@@ -14,7 +14,7 @@ and trained a model that predicts the advertised price and flags suspicious ads.
 | Modelling cohort | 70,244 train / 14,964 val / 14,980 test (grouped split) |
 | Model (`models/v2`) | LightGBM, 30 features, R²(log) **0.9470**, MAPE **11.25 %** full / **9.91 %** clean |
 | P10–P90 band | **81.71 %** coverage (nominal 80 %), median width 118.9 M VND |
-| Validation | 268 unit tests · blind test **8/8** · readiness **4/4** · parity **2.02e-09** |
+| Validation | 272 unit tests · blind test **8/8** · readiness **4/4** · parity **9.54e-09** |
 | Test split | evaluated once (v1): R²(log) 0.9487, MAPE **10.9 %**, clean 10.1 % |
 
 All prices are **advertised** prices, not transaction prices. The model is frozen: no retraining after
@@ -48,7 +48,8 @@ The freeze commands are:
 
 ```powershell
 python -m tools.live_blind_test                # 8/8 PASS
-python -m tools.readiness_check --rows 120     # 4/4 PASS, parity 2.02e-09
+python -m tools.readiness_check --rows 120     # 4/4 PASS, parity 9.54e-09
+python -m tools.model_figures                  # fig6..fig9 + v2 importance
 python -m src.models.predict --selftest        # serving CLI OK
 ```
 
@@ -78,15 +79,15 @@ data/            raw / processed / master — not committed
 
 | Document | What it answers |
 |---|---|
-| [docs/evaluation.md](docs/evaluation.md) | data, label cleaning, v2 features, generalisation, backfill, model metrics, error summary |
-| [docs/inference.md](docs/inference.md) | serving bundle `models/v2/`, warnings, `predict()` usage, parity |
+| [docs/evaluation.md](docs/evaluation.md) | data, label cleaning, v2 features, importance, generalisation, model metrics, error summary |
+| [docs/inference.md](docs/inference.md) | serving bundle `models/v2/`, `assessment`, warnings, `predict()` usage, parity |
 | [docs/readiness_v2.md](docs/readiness_v2.md) | where the model is weak: price band, group thickness, trim, gearbox |
 | [docs/live_blind_test_v2.md](docs/live_blind_test_v2.md) | eight unseen listings, expected warnings asserted |
 | [docs/sources.md](docs/sources.md) | eight marketplaces, coverage vs catalogue, per-source caveats |
 | [docs/unified_schema.md](docs/unified_schema.md) | the 21 columns, allowed values, normalisation rules |
 | [docs/data_handover.md](docs/data_handover.md) | what to upload/download from Drive, checksums, verification |
 | [docs/data_limitations.md](docs/data_limitations.md) | missing columns, deposit ads, odometer/import failures |
-| [docs/eda_summary.md](docs/eda_summary.md) | price distribution, age/mileage, platform gap, figures |
+| [docs/eda_summary.md](docs/eda_summary.md) | price distribution, age/mileage, platform gap, EDA & model figures (`docs/figures/fig1..fig9`) |
 | [docs/benchmark.md](docs/benchmark.md) · [docs/test_evaluation.md](docs/test_evaluation.md) | val benchmark and the single test evaluation |
 | [docs/error_taxonomy.md](docs/error_taxonomy.md) · [docs/error_audit_25.md](docs/error_audit_25.md) | error buckets and the hand-read worst 25 |
 | [docs/intervals.md](docs/intervals.md) | P10–P90 calibration |

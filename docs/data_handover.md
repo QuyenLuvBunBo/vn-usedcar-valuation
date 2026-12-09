@@ -56,12 +56,12 @@ python -c "import pandas as pd; [print(f, len(pd.read_csv('data/master/'+f, low_
 
 # 3. gates and tests
 python -m tools.audit_master          # PROBLEMS: 0 (needs 02_full_rebuild/master_clean_dataset.csv)
-python -m unittest discover -s tests -t .   # 268 tests, OK
+python -m unittest discover -s tests -t .   # 272 tests, OK
 python -m tools.live_blind_test               # 8/8 PASS (models/v2)
 python -m tools.readiness_check --rows 120    # 4/4 PASS (v2 data + val_cohort + label_flags)
 ```
 
-Expected: 70,244 / 14,964 / 14,980 rows; parity **2.02e-09**; **268 tests OK**.
+Expected: 70,244 / 14,964 / 14,980 rows; parity **9.54e-09**; **272 tests OK**.
 
 ## Versioning
 

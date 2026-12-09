@@ -31,10 +31,10 @@ which one:
 | Report section | Numbers come from |
 |---|---|
 | data quality | `docs/data_limitations.md`, `docs/data_handover.md` |
-| descriptive statistics | `docs/eda_summary.md` + `docs/figures/` |
-| features, label cleaning, generalisation, backfill | `docs/evaluation.md` |
-| benchmark | `docs/benchmark.md`, `docs/test_evaluation.md` |
-| error analysis | `docs/error_taxonomy.md`, `docs/error_audit_25.md` |
+| descriptive statistics | `docs/eda_summary.md` + `docs/figures/fig1..fig5` |
+| features, label cleaning, generalisation, backfill | `docs/evaluation.md` + `docs/figures/fig9_feature_importance_v2.png` |
+| benchmark | `docs/benchmark.md`, `docs/test_evaluation.md`, `docs/figures/fig6_benchmark_models.png` |
+| error analysis | `docs/error_taxonomy.md`, `docs/error_audit_25.md`, `docs/figures/fig7_predicted_vs_asking.png`, `docs/figures/fig8_error_and_coverage_by_band.png` |
 | anomalies / intervals | `docs/intervals.md`, `docs/live_blind_test_v2.md` |
 | model and serving | `docs/inference.md`, `docs/readiness_v2.md`, `docs/live_blind_test_v2.md` |
 | sources and coverage | `docs/sources.md` |

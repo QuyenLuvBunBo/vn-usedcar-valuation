@@ -99,10 +99,14 @@ def train_rows() -> list[dict]:
 def fit_impute_stats() -> dict:
     """The statistics `missing.impute_parts` fits on train — serialised instead of thrown away.
 
-    Fitted on `train_cohort.csv` (before imputation), exactly as the pipeline does, so a raw record
-    goes through the same modes and medians it would have met during training.
+    Fitted on `train_cohort.csv` (before imputation), exactly as the pipeline does (including
+    `fill_engine_from_trim` before `engine_by_model`), so a raw record goes through the same modes
+    and medians it would have met during training.
     """
-    rows = train_rows()
+    rows = [dict(row) for row in train_rows()]
+    for row in rows:
+        row.setdefault(missing.IMPUTED_COLUMN, "")
+    missing.fill_engine_from_trim(rows)
     reference = missing.capture_year(rows)
     groups = ("brand", "model")
     return {
@@ -290,8 +294,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fast", action="store_true", help="point model only (no P10/P90)")
     parser.add_argument("--calibrate-on", choices=("train-oof", "val"), default="train-oof",
                         help="where the conformal shift is measured; train-oof keeps val a holdout")
+    parser.add_argument("--refresh-impute", action="store_true",
+                        help="re-export impute_stats.json only, keeping fitted models frozen")
     parser.add_argument("--no-write", action="store_true", help="fit and report, write nothing")
     args = parser.parse_args(argv)
+
+    if args.refresh_impute:
+        bundle = Path(args.bundle)
+        if not (bundle / "model_point.joblib").exists():
+            raise SystemExit(f"missing {bundle / 'model_point.joblib'} -> export the full bundle first")
+        print("fitting the imputation statistics on train_cohort.csv ...", flush=True)
+        impute_stats = fit_impute_stats()
+        out_path = bundle / "impute_stats.json"
+        out_path.write_text(json.dumps(jsonable(impute_stats), ensure_ascii=False, indent=1) + "\n",
+                            encoding="utf-8", newline="\n")
+        print(f"  refreshed -> {out_path}")
+        return 0
 
     if not (V2_DIR / "train_features_full.csv").exists():
         raise SystemExit(f"missing {V2_DIR}/train_features_full.csv -> run "

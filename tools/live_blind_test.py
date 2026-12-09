@@ -175,6 +175,7 @@ CASES = (
         "forbid_warnings": ("unseen_brand_model", "thin_group"),
         "expect_trace": {"engine_parsed": False, "trim_rank": "top"},
         "expect_imputed": ("mileage_km",),
+        "expect_assessment": "Suspicious",
         "plausible_vnd": (450_000_000, 700_000_000),
         "note": "50 km is treated as missing; the age-band median fills it and trace lists mileage_km",
     },
@@ -205,6 +206,11 @@ def check(result: dict, case: dict) -> list[dict]:
     for column in case.get("expect_imputed", ()):
         checks.append({"check": f"imputed {column}",
                        "passed": column in result["trace"].get("imputed", [])})
+    if "expect_assessment" in case:
+        got_assessment = (result.get("assessment") or {}).get("label")
+        checks.append({"check": f"assessment == {case['expect_assessment']!r}",
+                       "passed": got_assessment == case["expect_assessment"],
+                       "detail": f"got {got_assessment!r}"})
     low, high = case.get("plausible_vnd", (None, None))
     if low is not None:
         price = result["price_vnd"]
@@ -243,6 +249,10 @@ def print_case(item: dict) -> None:
               f"width {_vnd(width)} = {width / price:.1%} of the point)")
     else:
         print("  band           not exported in this bundle")
+    assessment = prediction.get("assessment")
+    if assessment:
+        print(f"  assessment     {assessment['label']} ({assessment['band']}, "
+              f"delta={assessment['delta']:+.1%}, asking={_vnd(assessment['asking_vnd'])} VND)")
     warnings = prediction["warnings"]
     print(f"  warnings       {len(warnings)}")
     for warning in warnings:
@@ -288,18 +298,19 @@ def write_doc(payload: dict, path: Path) -> None:
         "split; the full record, band, warnings and trace are in "
         "`data/master/live_blind_test_v2.json`.",
         "",
-        "| Case | Listing | Point (VND) | P10-P90 | Warnings | trim_rank | engine from badge |",
-        "| --- | --- | ---: | --- | --- | --- | --- |",
+        "| Case | Listing | Point (VND) | P10-P90 | Assessment | Warnings | trim_rank | engine from badge |",
+        "| --- | --- | ---: | --- | --- | --- | --- | --- |",
     ]
     for item in payload["cases"]:
         prediction = item["prediction"]
         band = (f"{prediction['p10_vnd']:,} .. {prediction['p90_vnd']:,}"
                 if prediction["p10_vnd"] is not None else "no band")
+        assessment = (prediction.get("assessment") or {}).get("label") or "-"
         warnings = ", ".join(warning["code"] for warning in prediction["warnings"]) or "none"
         trace = prediction["trace"]
         car = item["car"].replace("|", "\\|")   # a bare pipe would break the markdown table
         lines.append(f"| {item['id']} | {car} | {prediction['price_vnd']:,} | {band} | "
-                     f"{warnings} | {trace['trim_rank']} | {trace['engine_parsed']} |")
+                     f"{assessment} | {warnings} | {trace['trim_rank']} | {trace['engine_parsed']} |")
 
     lines += ["", "## Paired comparisons", "", "| Pair | Left | Right | Delta | Ratio |",
               "| --- | ---: | ---: | ---: | ---: |"]

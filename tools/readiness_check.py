@@ -38,7 +38,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.common import config  # noqa: E402
+from src.common import config, schema  # noqa: E402
 from src.models import common  # noqa: E402
 from src.models.predict import DEFAULT_BUNDLE, Predictor  # noqa: E402
 
@@ -163,12 +163,10 @@ def nameplate_table(frame: pd.DataFrame, minimum: int, worst: int = 12) -> dict:
 def parity_sample(predictor: Predictor, features: pd.DataFrame, rows: int, seed: int) -> dict:
     """Raw val rows through `Predictor` vs the same row's exported feature vector.
 
-    Parity is only expected where the frozen row and the serving path use the same inputs: rows the
-    v2 cohort imputed, rows with a backfilled value and placeholder odometers are excluded. The
-    bundle's `impute_stats.json` was fitted on `train_cohort.csv`; the v2 cohort's build-time
-    imputation is not identical for every group (e.g. Honda|CR-V engine 1.75 vs 2.0), so comparing
-    those rows would measure an artefact mismatch, not the serving code. Their drift is reported
-    separately as `known_drift`, without being a pass/fail assertion.
+    Build-imputed rows are included because `impute_stats.json` reproduces `missing.impute_parts()`
+    step-for-step. Rows with a backfilled value, a placeholder odometer, an unkept province, or a
+    raw province alias (which `Predictor` canonicalises via `schema.normalize_province` while the
+    frozen cohort kept the raw string) are excluded because their inputs intentionally differ.
     """
     raw = pd.read_csv(config.DATA_MASTER / "val_cohort.csv", low_memory=False)
     raw["listing_id"] = raw["listing_id"].astype(str)
@@ -181,8 +179,13 @@ def parity_sample(predictor: Predictor, features: pd.DataFrame, rows: int, seed:
         cohort, on="listing_id", how="left", suffixes=("", "_cohort"))
     backfilled = int((pool["v2_filled"] != "").sum())
     pool = pool[pool["v2_filled"] == ""]
-    build_imputed = int((pool["imputed"] != "").sum())
-    pool = pool[pool["imputed"] == ""]           # serving and the frozen row must share every input
+
+    raw_prov = pool["location_province"].fillna("Unknown").astype(str).str.strip()
+    canon_prov = pool["location_province"].map(schema.normalize_province)
+    alias_mask = raw_prov != canon_prov
+    province_alias = int(alias_mask.sum())
+    pool = pool[~alias_mask]
+
     kept = set(predictor.feature_stats.get("provinces_kept", []))
     province_mismatch = int((~pool["location_province"].astype(str).isin(kept)).sum())
     pool = pool[pool["location_province"].astype(str).isin(kept)]
@@ -196,6 +199,7 @@ def parity_sample(predictor: Predictor, features: pd.DataFrame, rows: int, seed:
     placeholders = int(len(pool) - len(without_placeholder(pool)))
     pool = without_placeholder(pool)
     pool_rows = int(len(pool))
+    imputed_in_pool = int((pool["imputed"] != "").sum())
 
     direct = direct_predictions(Path(predictor.bundle), features)
     direct = dict(zip(direct["listing_id"].astype(str), direct["y_pred_vnd"]))
@@ -219,10 +223,10 @@ def parity_sample(predictor: Predictor, features: pd.DataFrame, rows: int, seed:
                                    "ratio": round(float(ratio), 6)})
         return np.asarray(errors, dtype=float), mismatches
 
-    exclusions = {"backfilled": backfilled, "imputed_at_build": build_imputed,
+    exclusions = {"backfilled": backfilled, "province_alias": province_alias,
                   "province_not_kept": province_mismatch, "placeholder_odometer": placeholders}
     if pool_rows == 0:
-        return {"rows": 0, "pool_rows": 0, "max_abs_ratio_error": 0.0,
+        return {"rows": 0, "pool_rows": 0, "imputed_in_pool": 0, "max_abs_ratio_error": 0.0,
                 "mean_abs_ratio_error": 0.0, "bands": 0, "excluded": exclusions,
                 "mismatch_rows": 0, "mismatches": []}
 
@@ -235,7 +239,7 @@ def parity_sample(predictor: Predictor, features: pd.DataFrame, rows: int, seed:
     sample = pd.concat(parts, ignore_index=True).head(rows)
 
     errors, mismatches = measure(sample)
-    return {"rows": int(len(sample)), "pool_rows": pool_rows,
+    return {"rows": int(len(sample)), "pool_rows": pool_rows, "imputed_in_pool": imputed_in_pool,
             "max_abs_ratio_error": float(np.abs(errors).max()) if len(errors) else 0.0,
             "mean_abs_ratio_error": float(np.abs(errors).mean()) if len(errors) else 0.0,
             "bands": bands, "excluded": exclusions,
@@ -527,20 +531,15 @@ def write_doc(payload: dict, path: Path) -> None:
     excluded = parity["excluded"]
     lines += ["", "## Serving parity", "",
               f"`Predictor.predict_one` on {parity['rows']} raw val rows (stratified over "
-              f"{parity['bands']} price bands, from a pool of {parity['pool_rows']:,} rows that the "
-              f"v2 cohort did not impute and whose province the feature table kept) vs the same rows' "
+              f"{parity['bands']} price bands, from a pool of {parity['pool_rows']:,} rows, "
+              f"including {parity.get('imputed_in_pool', 0):,} build-imputed rows) vs the same rows' "
               f"exported feature vector: max |ratio-1| "
               f"**{parity['max_abs_ratio_error']:.2e}**, mean "
               f"**{parity['mean_abs_ratio_error']:.2e}**.", "",
               f"Excluded from the pool: {excluded['backfilled']:,} backfilled, "
-              f"{excluded['imputed_at_build']:,} rows with a build-time imputation, "
+              f"{excluded.get('province_alias', 0):,} raw province aliases, "
               f"{excluded['province_not_kept']:,} with a province outside `provinces_kept`, "
-              f"{excluded['placeholder_odometer']:,} with a placeholder odometer.", "",
-              "Rows the v2 cohort imputed are **not** a serving-parity test: `impute_stats.json` is "
-              "fitted on `train_cohort.csv`, while the v2 cohort's build-time imputation is a "
-              "different snapshot for a few groups — e.g. Honda|CR-V's engine median is 1.75 L in the "
-              "bundle and 2.0 L in the v2 cohort. That is an artefact mismatch to track separately, "
-              "not a serving failure.", ""]
+              f"{excluded['placeholder_odometer']:,} with a placeholder odometer.", ""]
 
     lines += ["## Checks", "", "| Check | Value | Result |", "| --- | ---: | --- |"]
     for entry in payload["checks"]:

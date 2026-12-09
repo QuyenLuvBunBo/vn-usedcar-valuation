@@ -41,7 +41,30 @@ from src.features import build_features, extend  # noqa: E402
 DEFAULT_BUNDLE = config.ROOT / "models" / "v2"
 CATEGORICAL_FILLS = ("body_type", "transmission", "fuel_type", "origin", "seller_type")
 REQUIRED = ("brand", "model", "manufacture_year")
-OUTPUT_COLUMNS = ("price_vnd", "p10_vnd", "p90_vnd", "warnings")
+OUTPUT_COLUMNS = ("price_vnd", "p10_vnd", "p90_vnd", "assessment", "warnings")
+
+
+def _text(value: object) -> str:
+    """Convert any scalar (including None / NaN / pd.NA) to stripped text, or ''."""
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return ""
+    try:
+        if pd.isna(value):
+            return ""
+    except (TypeError, ValueError):
+        pass
+    return str(value).strip()
+
+
+def _positive_float(value: object) -> float | None:
+    text = _text(value)
+    if not text:
+        return None
+    try:
+        number = float(text)
+    except (TypeError, ValueError):
+        return None
+    return number if np.isfinite(number) and number > 0 else None
 
 
 def _int_keys(table: dict) -> dict:
@@ -109,29 +132,32 @@ class Predictor:
         return self.category_lookup.get(column, {}).get(_key(value), value)
 
     def _normalise(self, record: dict) -> dict:
-        absent = [field for field in REQUIRED if not str(record.get(field, "")).strip()]
+        absent = [field for field in REQUIRED if not _text(record.get(field))]
         if absent:
             raise ValueError(f"a prediction needs {absent} — got {sorted(record)}")
-        province = schema.normalize_province(record.get("location_province"))
+        province = schema.normalize_province(_text(record.get("location_province")))
         row = {
-            "listing_id": str(record.get("listing_id") or "PREDICTED"),
+            "listing_id": _text(record.get("listing_id")) or "PREDICTED",
             "source_platform": self._canonical(
-                "source_platform", str(record.get("source_platform") or "Unknown")),
-            "brand": self._canonical("brand", str(record["brand"]).strip()),
-            "model": self._canonical("model", str(record["model"]).strip()),
-            "sub_model_trim": record.get("sub_model_trim"),
+                "source_platform", _text(record.get("source_platform")) or "Unknown"),
+            "brand": self._canonical("brand", _text(record["brand"])),
+            "model": self._canonical("model", _text(record["model"])),
+            "sub_model_trim": _text(record.get("sub_model_trim")),
             "manufacture_year": int(float(record["manufacture_year"])),
             "mileage_km": record.get("mileage_km"),
             "transmission": self._canonical(
-                "transmission", schema.normalize_transmission(record.get("transmission"))),
-            "fuel_type": self._canonical("fuel_type", schema.normalize_fuel(record.get("fuel_type"))),
-            "origin": self._canonical("origin", schema.normalize_origin(record.get("origin"))),
-            "body_type": self._canonical("body_type", schema.normalize_body(record.get("body_type"))),
+                "transmission", schema.normalize_transmission(_text(record.get("transmission")))),
+            "fuel_type": self._canonical(
+                "fuel_type", schema.normalize_fuel(_text(record.get("fuel_type")))),
+            "origin": self._canonical(
+                "origin", schema.normalize_origin(_text(record.get("origin")))),
+            "body_type": self._canonical(
+                "body_type", schema.normalize_body(_text(record.get("body_type")))),
             "engine_capacity": record.get("engine_capacity"),
             "seats": record.get("seats"),
             "location_province": self.province_lookup.get(_key(province), province),
             "seller_type": self._canonical(
-                "seller_type", schema.map_value(record.get("seller_type"), {}, "Unknown")),
+                "seller_type", schema.map_value(_text(record.get("seller_type")), {}, "Unknown")),
             "price_vnd": record.get("price_vnd"),
             "imputed": "",
             # The sentinel the caller sent (or None); kept for `_warnings` because `_impute` blanks
@@ -140,8 +166,7 @@ class Predictor:
         }
         for key in ("mileage_km", "engine_capacity", "seats"):
             value = row[key]
-            row[key] = "" if value is None or (isinstance(value, float) and np.isnan(value)) else value
-        row["sub_model_trim"] = "" if row["sub_model_trim"] is None else row["sub_model_trim"]
+            row[key] = "" if not _text(value) else value
         if row["mileage_km"] not in ("", None):
             try:
                 mileage = float(row["mileage_km"])
@@ -235,18 +260,44 @@ class Predictor:
                               "message": f"{float(engine)} L is outside the training range "
                                          f"{low}–{high} L."})
 
-        if asking is not None and float(asking) > 0:
+        asking_val = _positive_float(asking)
+        if asking_val is not None:
             segment = self.segment_median.get(_key(combo))
             baseline = float(segment) if segment else float(known["national_median_vnd"])
-            ratio = float(asking) / baseline if baseline > 0 else None
+            ratio = asking_val / baseline if baseline > 0 else None
             if ratio is not None and ratio < known["deposit_ratio_threshold"]:
                 found.append({"code": "deposit_suspect", "severity": "high",
                               "message": f"the asking price is {ratio:.0%} of the {combo} median "
                                          f"({baseline:,.0f} VND) — the shape of a deposit ad."})
         return found
 
+    def _assess_price(self, asking: object, predicted: float, p10: float, p90: float,
+                      warnings: list[dict]) -> dict | None:
+        """Compare a seller's asking price against the predicted band and structural flags."""
+        asking_val = _positive_float(asking)
+        if asking_val is None:
+            return None
+        delta = (predicted - asking_val) / asking_val
+        if not np.isnan(p10) and not np.isnan(p90):
+            band = "below_p10" if asking_val < p10 else ("above_p90" if asking_val > p90 else "inside")
+        else:
+            band = ("below_band" if asking_val < 0.85 * predicted
+                    else ("above_band" if asking_val > 1.15 * predicted else "inside"))
+        codes = {warning["code"] for warning in warnings}
+        flags = sorted(codes & {"deposit_suspect", "placeholder_odometer", "implausible_year"})
+        if "deposit_suspect" in codes or (band != "inside" and bool(flags)):
+            label = "Suspicious"
+        elif band in ("below_p10", "below_band"):
+            label = "Bargain"
+        elif band in ("above_p90", "above_band"):
+            label = "Overpriced"
+        else:
+            label = "Fair"
+        return {"asking_vnd": int(round(asking_val)), "band": band,
+                "delta": round(float(delta), 4), "label": label, "flags": flags}
+
     def predict_one(self, record: dict) -> dict:
-        """One raw listing -> price, band, warnings and a short trace of what was imputed/parsed."""
+        """One raw listing -> price, band, assessment, warnings and a short trace."""
         raw = self._normalise(record)
         imputed = self._impute(raw)
         prepared = self._features(imputed)
@@ -265,6 +316,7 @@ class Predictor:
             p90 = float(np.exp(self.quantiles[0.90].predict(matrix)[0] + self.shift_high))
             p10, p90 = min(p10, p90), max(p10, p90)
 
+        assessment = self._assess_price(record.get("price_vnd"), price, p10, p90, warnings)
         trace = {
             "imputed": [part for part in str(imputed.get("imputed") or "").split(";") if part],
             "engine_parsed": bool(prepared["engine_parsed"].iloc[0]),
@@ -277,6 +329,7 @@ class Predictor:
                 "p10_vnd": None if np.isnan(p10) else int(round(p10)),
                 "p50_vnd": None if np.isnan(p50) else int(round(p50)),
                 "p90_vnd": None if np.isnan(p90) else int(round(p90)),
+                "assessment": assessment,
                 "warnings": warnings, "trace": trace}
 
     def predict_frame(self, frame: pd.DataFrame) -> pd.DataFrame:
@@ -287,11 +340,16 @@ class Predictor:
                 results.append(self.predict_one(record.to_dict()))
             except (ValueError, KeyError) as exc:
                 results.append({"price_vnd": None, "p10_vnd": None, "p50_vnd": None, "p90_vnd": None,
+                                "assessment": None,
                                 "warnings": [{"code": "invalid_record", "severity": "high",
                                               "message": str(exc)}], "trace": {}})
         out = frame.copy()
-        for column in ("price_vnd", "p10_vnd", "p50_vnd", "p90_vnd"):
+        if "price_vnd" in frame.columns and frame["price_vnd"].notna().any():
+            out["asking_vnd"] = frame["price_vnd"]
+        for column in ("price_vnd", "p10_vnd", "p90_vnd"):
             out[column] = [item[column] for item in results]
+        out["assessment"] = [item["assessment"]["label"] if item.get("assessment") else ""
+                             for item in results]
         out["warnings"] = [";".join(warning["code"] for warning in item["warnings"])
                            for item in results]
         return out
@@ -324,15 +382,22 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.selftest:
         expected = (None, "unseen_brand_model", "placeholder_odometer")
-        for record, want in zip(SELFTEST_RECORDS, expected):
+        expected_assessments = (None, None, "Suspicious")
+        for record, want, want_label in zip(SELFTEST_RECORDS, expected, expected_assessments):
             result = predictor.predict_one(record)
             codes = {warning["code"] for warning in result["warnings"]}
             if want and want not in codes:
                 raise SystemExit(f"selftest failed: {want} not raised for {record['brand']} "
                                  f"{record['model']} (got {sorted(codes)})")
+            got_label = (result.get("assessment") or {}).get("label")
+            if got_label != want_label:
+                raise SystemExit(f"selftest failed: expected assessment {want_label!r} for "
+                                 f"{record['brand']} {record['model']} (got {got_label!r})")
+            label_tag = f" [{got_label}]" if got_label else ""
             print(f"  {record['brand']:24s} {record['model']:8s} -> {result['price_vnd']:>13,} VND "
                   f"[{(result['p10_vnd'] if result['p10_vnd'] is not None else 0):,} .. "
-                  f"{(result['p90_vnd'] if result['p90_vnd'] is not None else 0):,}] {sorted(codes)}")
+                  f"{(result['p90_vnd'] if result['p90_vnd'] is not None else 0):,}]{label_tag} "
+                  f"{sorted(codes)}")
         print("  selftest OK")
         return 0
 
