@@ -38,6 +38,9 @@ class UiHelpersTests(unittest.TestCase):
         self.assertEqual(catalog["year_min"], 1980)
         self.assertEqual(catalog["capture_year"], 2026)
 
+        noisy_catalog = {"brands": ["Toyota", "Mazda", "Unknown", "All", "Hãng khác"]}
+        self.assertEqual(ui_helpers.budget_brand_options(noisy_catalog), ["Toyota", "Mazda"])
+
     def test_format_vnd_and_short_vnd(self):
         self.assertEqual(ui_helpers.format_vnd(696_574_334), "696,574,334 VND")
         self.assertEqual(ui_helpers.format_vnd(None), "N/A")
@@ -157,6 +160,80 @@ class UiHelpersTests(unittest.TestCase):
             self.assertEqual(ui_helpers.find_asset_image(assets, "vehicles/preset_cx5.jpg"), img)
             self.assertIsNone(ui_helpers.find_asset_image(assets, "vehicles/missing.jpg"))
             self.assertIsNone(ui_helpers.find_asset_image(assets, ""))
+
+    def test_score_brand_lineup_parity_and_no_csv_reads(self):
+        catalog = ui_helpers.load_catalog(self.bundle)
+        with mock.patch("pandas.read_csv", side_effect=AssertionError("must not read CSV")):
+            lineup = ui_helpers.score_brand_lineup(
+                self.predictor, catalog, "Toyota", 2019, 2021, model=ui_helpers.ALL_MODELS_OPTION
+            )
+        self.assertEqual(list(lineup.columns), list(ui_helpers.LINEUP_COLUMNS))
+        self.assertEqual(lineup["manufacture_year"].tolist(), [2019, 2020, 2021])
+        for _, row in lineup.iterrows():
+            one = self.predictor.predict_one({
+                "brand": row["brand"],
+                "model": row["model"],
+                "manufacture_year": int(row["manufacture_year"]),
+            })
+            self.assertEqual(int(row["price_vnd"]), int(one["price_vnd"]))
+            self.assertEqual(int(row["p10_vnd"]), int(one["p10_vnd"]))
+            self.assertEqual(int(row["p90_vnd"]), int(one["p90_vnd"]))
+
+    def test_rank_budget_candidates_modes_filters_and_sorts(self):
+        lineup = pd.DataFrame([
+            {
+                "brand": "Mazda", "model": "CX-5", "nameplate": "Mazda CX-5",
+                "manufacture_year": 2022, "price_vnd": 700_000_000,
+                "p10_vnd": 620_000_000, "p50_vnd": 695_000_000, "p90_vnd": 790_000_000,
+                "body_type": "SUV", "transmission": "Automatic", "fuel_type": "Gasoline",
+                "seats": 5, "engine_capacity": 2.0, "mileage_km": 32_000,
+                "train_rows": 1025, "retention_rate": 0.85,
+            },
+            {
+                "brand": "Mazda", "model": "3", "nameplate": "Mazda 3",
+                "manufacture_year": 2021, "price_vnd": 540_000_000,
+                "p10_vnd": 470_000_000, "p50_vnd": 538_000_000, "p90_vnd": 610_000_000,
+                "body_type": "Sedan", "transmission": "Automatic", "fuel_type": "Gasoline",
+                "seats": 5, "engine_capacity": 1.5, "mileage_km": 42_000,
+                "train_rows": 1132, "retention_rate": 0.85,
+            },
+            {
+                "brand": "Mazda", "model": "CX-8", "nameplate": "Mazda CX-8",
+                "manufacture_year": 2023, "price_vnd": 940_000_000,
+                "p10_vnd": 840_000_000, "p50_vnd": 935_000_000, "p90_vnd": 1_050_000_000,
+                "body_type": "SUV", "transmission": "Automatic", "fuel_type": "Gasoline",
+                "seats": 7, "engine_capacity": 2.5, "mileage_km": 18_000,
+                "train_rows": 310, "retention_rate": 0.85,
+            },
+        ])
+
+        res_all = ui_helpers.rank_budget_candidates(
+            lineup, 500_000_000, 750_000_000, model=ui_helpers.ALL_MODELS_OPTION
+        )
+        self.assertEqual(res_all["mode"], "matched")
+        self.assertEqual(res_all["in_budget_count"], 2)
+        self.assertEqual(len(res_all["highlights"]), 2)
+
+        res_suv = ui_helpers.rank_budget_candidates(
+            lineup, 500_000_000, 750_000_000, body_type="SUV"
+        )
+        self.assertEqual(res_suv["ranked"]["model"].tolist(), ["CX-5"])
+
+        res_empty = ui_helpers.rank_budget_candidates(
+            lineup, 500_000_000, 750_000_000, fuel_type="Electric"
+        )
+        self.assertEqual(res_empty["mode"], "empty_filters")
+        self.assertTrue(res_empty["ranked"].empty)
+
+        res_fallback = ui_helpers.rank_budget_candidates(
+            lineup, 10_000_000, 20_000_000
+        )
+        self.assertEqual(res_fallback["mode"], "closest_fallback")
+        self.assertEqual(res_fallback["ranked"].iloc[0]["model"], "3")
+
+        for sort_opt in ui_helpers.BUDGET_SORT_OPTIONS:
+            res_sort = ui_helpers.rank_budget_candidates(lineup, 400_000_000, 1_100_000_000, sort_by=sort_opt)
+            self.assertEqual(len(res_sort["ranked"]), 3)
 
 
 if __name__ == "__main__":

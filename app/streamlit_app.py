@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import json
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -920,9 +921,238 @@ div[data-baseweb="input"] > div,
     .limit-box,
     .metrics-strip,
     .metrics-strip-4,
-    .metrics-strip-5 {
+    .metrics-strip-5,
+    .bs-standby-card,
+    .rec-card {
         border: 1px solid CanvasText !important;
     }
+}
+
+/* --- Tab 1 Sub-Mode Switcher & Budget Search Reveal --- */
+.st-key-workspace_mode_bar {
+    max-width: 540px;
+    background: var(--bg-ivory);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 0.24rem;
+    margin: 0.15rem 0 1.05rem 0;
+}
+.st-key-workspace_mode_bar .stButton > button {
+    border-radius: var(--radius-sm) !important;
+    padding: 0.44rem 0.85rem !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+}
+.st-key-workspace_mode_bar .stButton > button[kind="secondary"],
+.st-key-workspace_mode_bar .stButton > button[data-testid="stBaseButton-secondary"] {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--ink-secondary) !important;
+}
+.st-key-workspace_mode_bar .stButton > button[kind="secondary"]:hover,
+.st-key-workspace_mode_bar .stButton > button[data-testid="stBaseButton-secondary"]:hover {
+    background: rgba(125, 23, 34, 0.07) !important;
+    color: var(--accent) !important;
+}
+
+.bs-standby-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-ivory) 100%);
+    border-top: 2px solid var(--gold);
+    border-radius: var(--radius-sm);
+    padding: 2.1rem 1.65rem;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+.bs-standby-kicker {
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+.bs-standby-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.15;
+    margin: 0;
+}
+.bs-standby-desc {
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+    max-width: 54ch;
+    margin: 0;
+}
+.bs-query-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-top: 0.25rem;
+}
+.bs-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.24rem 0.56rem;
+    font-size: 0.77rem;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+}
+.bs-chip strong {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.bs-scan-banner {
+    background: var(--bg-charcoal);
+    color: var(--ink-ivory);
+    border-top: 2px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+}
+.bs-scan-label {
+    font-size: 0.78rem;
+    color: var(--ink-ivory);
+    margin-bottom: 0.55rem;
+    letter-spacing: 0.02em;
+}
+.bs-scan-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(250, 248, 244, 0.14);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.bs-scan-bar {
+    height: 100%;
+    width: 55%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    animation: bsScanSlide 0.55s ease-in-out infinite alternate;
+}
+@keyframes bsScanSlide {
+    from { transform: translateX(-25%); }
+    to { transform: translateX(95%); }
+}
+
+.rec-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: stretch;
+    margin: 0.25rem 0 0.85rem 0;
+}
+@media (max-width: 860px) {
+    .rec-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.rec-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-top: 2px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding: 0.88rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+.rec-card.rec-rank-1 {
+    border-top: 3px solid var(--accent);
+    background: #FFFFFF;
+}
+.rec-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.3rem;
+}
+.rec-rank-tag {
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+.rec-rank-1 .rec-rank-tag {
+    color: var(--accent);
+}
+.rec-fit-pill {
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid rgba(125, 23, 34, 0.22);
+    border-radius: var(--radius-sm);
+    padding: 0.08rem 0.42rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.rec-title {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.16;
+    margin: 0 0 0.38rem 0;
+}
+.rec-price {
+    font-family: var(--font-display);
+    font-size: 1.56rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+.rec-band {
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    margin-top: 0.16rem;
+    font-variant-numeric: tabular-nums;
+}
+.rec-specs {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 0.42rem;
+    margin-top: 0.55rem;
+    line-height: 1.4;
+}
+
+@keyframes editorialStageReveal {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+[class*="st-key-bs_reveal_s1_"],
+[class*="st-key-bs_reveal_s2_"],
+[class*="st-key-bs_reveal_s3_"] {
+    animation: editorialStageReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: opacity, transform;
+}
+[class*="st-key-bs_reveal_s1_"] { animation-delay: 20ms; }
+[class*="st-key-bs_reveal_s2_"] { animation-delay: 180ms; }
+[class*="st-key-bs_reveal_s3_"] { animation-delay: 340ms; }
+@media (prefers-reduced-motion: reduce) {
+    [class*="st-key-bs_reveal_s1_"],
+    [class*="st-key-bs_reveal_s2_"],
+    [class*="st-key-bs_reveal_s3_"] {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+[data-testid="stMarkdownContainer"]:has(.bs-standby-card),
+[data-testid="stMarkdownContainer"]:has(.bs-scan-banner),
+[data-testid="stMarkdownContainer"]:has(.rec-cards-grid) {
+    margin-bottom: 0 !important;
 }
 </style>
 """
@@ -976,6 +1206,26 @@ def cached_what_if_mileage(bundle_path: str, record_json: str) -> pd.DataFrame:
     return ui_helpers.what_if_mileage_curve(predictor, record)
 
 
+@st.cache_data(show_spinner=False)
+def cached_brand_lineup(
+    bundle_path: str,
+    brand: str,
+    year_min: int,
+    year_max: int,
+    model: str,
+) -> pd.DataFrame:
+    predictor = load_predictor(bundle_path)
+    catalog = get_catalog(bundle_path)
+    return ui_helpers.score_brand_lineup(
+        predictor,
+        catalog,
+        brand,
+        year_min,
+        year_max,
+        model=model,
+    )
+
+
 _FORM_STATE_KEYS = (
     "ui_brand",
     "ui_custom_brand",
@@ -994,6 +1244,17 @@ _FORM_STATE_KEYS = (
     "ui_origin",
     "ui_seller",
     "ui_active_preset",
+    "ui_workspace_mode",
+    "bs_brand",
+    "bs_model",
+    "bs_budget_m",
+    "bs_years",
+    "bs_body",
+    "bs_trans",
+    "bs_fuel",
+    "bs_sort",
+    "bs_committed_query",
+    "bs_search_seq",
 )
 _MARKET_STATE_KEYS = ("market_brand_filter", "market_prov_view")
 
@@ -1048,11 +1309,97 @@ def _apply_preset(preset: dict, catalog: dict) -> None:
     st.session_state["ui_origin"] = rec.get("origin") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_seller"] = rec.get("seller_type") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_active_preset"] = preset["id"]
+    st.session_state["ui_workspace_mode"] = "single"
     _save_form_snapshot()
 
 
 def _clear_active_preset() -> None:
     st.session_state["ui_active_preset"] = None
+    _save_form_snapshot()
+
+
+def _set_workspace_mode(mode: str) -> None:
+    st.session_state["ui_workspace_mode"] = mode
+    _save_form_snapshot()
+
+
+def _on_bs_brand_change() -> None:
+    st.session_state["bs_model"] = ui_helpers.ALL_MODELS_OPTION
+    _save_form_snapshot()
+
+
+def _current_bs_query(catalog: dict) -> dict:
+    budget_lo_m, budget_hi_m = st.session_state.get("bs_budget_m", (450, 750))
+    yr_lo, yr_hi = st.session_state.get(
+        "bs_years",
+        (max(1995, int(catalog["year_min"])), min(2025, int(catalog["capture_year"]))),
+    )
+    return {
+        "brand": str(st.session_state.get("bs_brand") or catalog["brands"][0]),
+        "model": str(st.session_state.get("bs_model") or ui_helpers.ALL_MODELS_OPTION),
+        "budget_min_m": int(min(budget_lo_m, budget_hi_m)),
+        "budget_max_m": int(max(budget_lo_m, budget_hi_m)),
+        "budget_min_vnd": int(min(budget_lo_m, budget_hi_m)) * 1_000_000,
+        "budget_max_vnd": int(max(budget_lo_m, budget_hi_m)) * 1_000_000,
+        "year_min": int(min(yr_lo, yr_hi)),
+        "year_max": int(max(yr_lo, yr_hi)),
+        "body_type": str(st.session_state.get("bs_body") or ui_helpers.ALL_BODY_OPTION),
+        "transmission": str(st.session_state.get("bs_trans") or ui_helpers.ALL_TRANS_OPTION),
+        "fuel_type": str(st.session_state.get("bs_fuel") or ui_helpers.ALL_FUEL_OPTION),
+        "sort_by": str(st.session_state.get("bs_sort") or ui_helpers.BUDGET_SORT_OPTIONS[0]),
+    }
+
+
+def _trigger_budget_search(catalog: dict) -> None:
+    st.session_state["bs_committed_query"] = _current_bs_query(catalog)
+    st.session_state["bs_search_seq"] = int(st.session_state.get("bs_search_seq") or 0) + 1
+    st.session_state["_bs_just_searched"] = True
+    _save_form_snapshot()
+
+
+def _inspect_recommended_vehicle(row: dict, catalog: dict) -> None:
+    brand = str(row["brand"])
+    model = str(row["model"])
+    if brand in catalog["models_by_brand"]:
+        st.session_state["ui_brand"] = brand
+        st.session_state["ui_custom_brand"] = ""
+        known_models = [m for m, _ in catalog["models_by_brand"][brand]]
+        if model in known_models:
+            st.session_state["ui_model"] = model
+            st.session_state["ui_custom_model"] = ""
+        else:
+            st.session_state["ui_model"] = ui_helpers.CUSTOM_MODEL_OPTION
+            st.session_state["ui_custom_model"] = model
+    else:
+        st.session_state["ui_brand"] = ui_helpers.CUSTOM_BRAND_OPTION
+        st.session_state["ui_custom_brand"] = brand
+        st.session_state["ui_model"] = ui_helpers.CUSTOM_MODEL_OPTION
+        st.session_state["ui_custom_model"] = model
+
+    st.session_state["ui_year"] = int(row["manufacture_year"])
+    st.session_state["ui_trim"] = ""
+    st.session_state["ui_mileage"] = None
+    st.session_state["ui_asking"] = None
+    st.session_state["ui_province"] = ui_helpers.AUTO_IMPUTE_LABEL
+    st.session_state["ui_origin"] = ui_helpers.AUTO_IMPUTE_LABEL
+    st.session_state["ui_seller"] = ui_helpers.AUTO_IMPUTE_LABEL
+    # Preserve the imputed baseline (0-VND parity with Budget Search) unless user filtered specs
+    bs_body = str(st.session_state.get("bs_body") or ui_helpers.ALL_BODY_OPTION)
+    bs_fuel = str(st.session_state.get("bs_fuel") or ui_helpers.ALL_FUEL_OPTION)
+    bs_trans = str(st.session_state.get("bs_trans") or ui_helpers.ALL_TRANS_OPTION)
+    st.session_state["ui_body"] = (
+        bs_body if bs_body != ui_helpers.ALL_BODY_OPTION else ui_helpers.AUTO_IMPUTE_LABEL
+    )
+    st.session_state["ui_fuel"] = (
+        bs_fuel if bs_fuel != ui_helpers.ALL_FUEL_OPTION else ui_helpers.AUTO_IMPUTE_LABEL
+    )
+    st.session_state["ui_transmission"] = (
+        bs_trans if bs_trans != ui_helpers.ALL_TRANS_OPTION else ui_helpers.AUTO_IMPUTE_LABEL
+    )
+    st.session_state["ui_seats"] = None
+    st.session_state["ui_engine"] = None
+    st.session_state["ui_active_preset"] = None
+    st.session_state["ui_workspace_mode"] = "single"
     _save_form_snapshot()
 
 
@@ -1064,6 +1411,31 @@ def _ensure_state(catalog: dict) -> None:
                 st.session_state[key] = saved[key]
     elif "ui_brand" not in st.session_state:
         _apply_preset(ui_helpers.PRESETS[0], catalog)
+
+    budget_brands = ui_helpers.budget_brand_options(catalog)
+    default_brand = (
+        st.session_state.get("ui_brand")
+        if st.session_state.get("ui_brand") in budget_brands
+        else budget_brands[0]
+    )
+    yr_lo = min(max(1995, int(catalog["year_min"])), int(catalog["capture_year"]))
+    yr_hi = max(yr_lo, min(2025, int(catalog["capture_year"])))
+    bs_defaults = {
+        "ui_workspace_mode": "single",
+        "bs_brand": default_brand,
+        "bs_model": ui_helpers.ALL_MODELS_OPTION,
+        "bs_budget_m": (450, 750),
+        "bs_years": (yr_lo, yr_hi),
+        "bs_body": ui_helpers.ALL_BODY_OPTION,
+        "bs_trans": ui_helpers.ALL_TRANS_OPTION,
+        "bs_fuel": ui_helpers.ALL_FUEL_OPTION,
+        "bs_sort": ui_helpers.BUDGET_SORT_OPTIONS[0],
+        "bs_committed_query": None,
+        "bs_search_seq": 0,
+    }
+    for key, val in bs_defaults.items():
+        if key not in st.session_state:
+            st.session_state[key] = val
 
 
 def _render_section_opener(
@@ -1276,17 +1648,430 @@ def _render_scenarios_strip(catalog: dict) -> None:
             )
 
 
+def _render_budget_search_workspace(catalog: dict) -> None:
+    left_col, right_col = st.columns([0.95, 1.45], gap="large")
+
+    with left_col:
+        with st.container(border=True):
+            st.markdown(
+                '<div class="panel-header">Lineup &amp; Budget Criteria</div>'
+                '<div class="panel-caption">Select a brand, keep Model on All Models (or narrow to one), set your target budget, then run Search.</div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown('<div class="group-label group-label-first">Brand &amp; Lineup</div>', unsafe_allow_html=True)
+
+            brand_options = ui_helpers.budget_brand_options(catalog)
+            if st.session_state["bs_brand"] not in brand_options:
+                st.session_state["bs_brand"] = brand_options[0]
+
+            selected_brand = st.selectbox(
+                "Brand",
+                options=brand_options,
+                key="bs_brand",
+                on_change=_on_bs_brand_change,
+                format_func=lambda b: f"{b} ({catalog['brand_totals'].get(b, 0):,})",
+            )
+
+            candidate_pairs = ui_helpers.brand_candidate_models(catalog, selected_brand)
+            model_counts = dict(candidate_pairs)
+            model_options = [ui_helpers.ALL_MODELS_OPTION] + [m for m, _ in candidate_pairs]
+            if st.session_state["bs_model"] not in model_options:
+                st.session_state["bs_model"] = ui_helpers.ALL_MODELS_OPTION
+
+            st.selectbox(
+                "Model",
+                options=model_options,
+                key="bs_model",
+                on_change=_save_form_snapshot,
+                format_func=lambda m: (
+                    f"{ui_helpers.ALL_MODELS_OPTION} ({len(candidate_pairs)} models)"
+                    if m == ui_helpers.ALL_MODELS_OPTION
+                    else f"{m} ({model_counts.get(m, 0):,})"
+                ),
+            )
+
+            st.markdown('<div class="group-label">Budget &amp; Year Window</div>', unsafe_allow_html=True)
+            b_lo_m, b_hi_m = st.slider(
+                "Target Budget Range (Million VND)",
+                min_value=100,
+                max_value=5000,
+                step=25,
+                key="bs_budget_m",
+                on_change=_save_form_snapshot,
+            )
+            st.caption(
+                f"Active target: {ui_helpers.format_short_vnd(b_lo_m * 1_000_000).replace(' VND', '')} – "
+                f"{ui_helpers.format_short_vnd(b_hi_m * 1_000_000)} "
+                f"(center {ui_helpers.format_short_vnd(0.5 * (b_lo_m + b_hi_m) * 1_000_000)})"
+            )
+
+            slider_yr_min = min(max(1995, int(catalog["year_min"])), int(catalog["capture_year"]))
+            slider_yr_max = int(catalog["capture_year"])
+            cur_yr_lo, cur_yr_hi = st.session_state.get("bs_years", (slider_yr_min, slider_yr_max))
+            cur_yr_lo = max(slider_yr_min, min(int(cur_yr_lo), slider_yr_max))
+            cur_yr_hi = max(cur_yr_lo, min(int(cur_yr_hi), slider_yr_max))
+            st.session_state["bs_years"] = (cur_yr_lo, cur_yr_hi)
+
+            st.slider(
+                "Manufacture Year Window",
+                min_value=slider_yr_min,
+                max_value=slider_yr_max,
+                step=1,
+                key="bs_years",
+                on_change=_save_form_snapshot,
+            )
+
+            st.markdown('<div class="group-label">Optional Filters &amp; Ranking</div>', unsafe_allow_html=True)
+            f1, f2 = st.columns(2)
+            body_opts = [ui_helpers.ALL_BODY_OPTION] + [
+                v for v in catalog["categories"].get("body_type", []) if v != "Unknown"
+            ]
+            trans_opts = [ui_helpers.ALL_TRANS_OPTION] + [
+                v for v in catalog["categories"].get("transmission", []) if v != "Unknown"
+            ]
+            fuel_opts = [ui_helpers.ALL_FUEL_OPTION] + [
+                v for v in catalog["categories"].get("fuel_type", []) if v != "Unknown"
+            ]
+            sort_opts = list(ui_helpers.BUDGET_SORT_OPTIONS)
+
+            if st.session_state["bs_body"] not in body_opts:
+                st.session_state["bs_body"] = ui_helpers.ALL_BODY_OPTION
+            if st.session_state["bs_trans"] not in trans_opts:
+                st.session_state["bs_trans"] = ui_helpers.ALL_TRANS_OPTION
+            if st.session_state["bs_fuel"] not in fuel_opts:
+                st.session_state["bs_fuel"] = ui_helpers.ALL_FUEL_OPTION
+            if st.session_state["bs_sort"] not in sort_opts:
+                st.session_state["bs_sort"] = sort_opts[0]
+
+            with f1:
+                st.selectbox(
+                    "Body Type",
+                    options=body_opts,
+                    key="bs_body",
+                    on_change=_save_form_snapshot,
+                )
+            with f2:
+                st.selectbox(
+                    "Transmission",
+                    options=trans_opts,
+                    key="bs_trans",
+                    on_change=_save_form_snapshot,
+                )
+
+            f3, f4 = st.columns(2)
+            with f3:
+                st.selectbox(
+                    "Fuel Type",
+                    options=fuel_opts,
+                    key="bs_fuel",
+                    on_change=_save_form_snapshot,
+                )
+            with f4:
+                st.selectbox(
+                    "Rank Results By",
+                    options=sort_opts,
+                    key="bs_sort",
+                    on_change=_save_form_snapshot,
+                )
+
+            st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
+            st.button(
+                "Search & Recommend Lineup",
+                key="bs_submit_btn",
+                type="primary",
+                width="stretch",
+                on_click=_trigger_budget_search,
+                args=(catalog,),
+            )
+
+    with right_col:
+        current_q = _current_bs_query(catalog)
+        committed_q = st.session_state.get("bs_committed_query")
+        is_synced = isinstance(committed_q, dict) and committed_q == current_q
+
+        if not is_synced:
+            active_filters = [
+                current_q[k]
+                for k, default_opt in (
+                    ("body_type", ui_helpers.ALL_BODY_OPTION),
+                    ("transmission", ui_helpers.ALL_TRANS_OPTION),
+                    ("fuel_type", ui_helpers.ALL_FUEL_OPTION),
+                )
+                if current_q[k] != default_opt
+            ]
+            filter_chip = ", ".join(active_filters) if active_filters else "All specs"
+            heading = (
+                "Criteria updated — run Search to refresh recommendations"
+                if isinstance(committed_q, dict)
+                else "Configure your target budget & lineup criteria"
+            )
+            desc = (
+                "Price schedules, conformal P10–P90 comparisons, and ranked vehicle matches remain hidden "
+                "until you click Search & Recommend Lineup on the left."
+            )
+            with st.container(border=True):
+                st.markdown(
+                    f'<div class="bs-standby-card">'
+                    f'  <div class="bs-standby-kicker">INVERSE VALUATION · KNOWLEDGE-BASED RECOMMENDER</div>'
+                    f'  <h3 class="bs-standby-title">{html.escape(heading)}</h3>'
+                    f'  <p class="bs-standby-desc">{html.escape(desc)}</p>'
+                    f'  <div class="bs-query-chips">'
+                    f'    <span class="bs-chip"><strong>Brand</strong> {html.escape(current_q["brand"])}</span>'
+                    f'    <span class="bs-chip"><strong>Model</strong> {html.escape(current_q["model"])}</span>'
+                    f'    <span class="bs-chip"><strong>Budget</strong> {current_q["budget_min_m"]:,}M – {current_q["budget_max_m"]:,}M VND</span>'
+                    f'    <span class="bs-chip"><strong>Years</strong> {current_q["year_min"]} – {current_q["year_max"]}</span>'
+                    f'    <span class="bs-chip"><strong>Specs</strong> {html.escape(filter_chip)}</span>'
+                    f'    <span class="bs-chip"><strong>Sort</strong> {html.escape(current_q["sort_by"])}</span>'
+                    f'  </div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+            return
+
+        just_searched = bool(st.session_state.pop("_bs_just_searched", False))
+        scan_slot = st.empty()
+        if just_searched:
+            scan_slot.markdown(
+                f'<div class="bs-scan-banner">'
+                f'  <div class="bs-scan-label">Evaluating <strong>{html.escape(committed_q["brand"])}</strong> '
+                f'({html.escape(committed_q["model"])}, {committed_q["year_min"]}–{committed_q["year_max"]}) '
+                f'across LightGBM v2 conformal intervals…</div>'
+                f'  <div class="bs-scan-track"><div class="bs-scan-bar"></div></div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+        lineup_df = cached_brand_lineup(
+            str(DEFAULT_BUNDLE),
+            committed_q["brand"],
+            committed_q["year_min"],
+            committed_q["year_max"],
+            committed_q["model"],
+        )
+        rec = ui_helpers.rank_budget_candidates(
+            lineup_df,
+            committed_q["budget_min_vnd"],
+            committed_q["budget_max_vnd"],
+            model=committed_q["model"],
+            body_type=committed_q["body_type"],
+            transmission=committed_q["transmission"],
+            fuel_type=committed_q["fuel_type"],
+            sort_by=committed_q["sort_by"],
+        )
+
+        if just_searched:
+            time.sleep(0.18)
+            scan_slot.empty()
+
+        if rec["mode"] == "empty_filters":
+            with st.container(border=True):
+                st.markdown(
+                    '<div class="panel-header">No Matching Configurations</div>'
+                    '<div class="panel-caption">No configurations under this brand and year window match the selected '
+                    'Body Type / Transmission / Fuel filters. Reset one optional filter to All and search again.</div>',
+                    unsafe_allow_html=True,
+                )
+            return
+
+        ranked = rec["ranked"]
+        highlights = rec["highlights"]
+        seq = int(st.session_state.get("bs_search_seq") or 1)
+
+        # Stage 1: Summary strip + Top-3 curated cards
+        with st.container(key=f"bs_reveal_s1_{seq}"):
+            if rec["mode"] == "closest_fallback":
+                st.info(
+                    f"No {committed_q['brand']} configuration fell directly inside "
+                    f"{committed_q['budget_min_m']:,}M–{committed_q['budget_max_m']:,}M VND for "
+                    f"{committed_q['year_min']}–{committed_q['year_max']}. Showing the closest alternatives by budget gap."
+                )
+
+            best_row = highlights.iloc[0]
+            best_label = f"{best_row['model']} ({int(best_row['manufacture_year'])})"
+            median_price = float(ranked["price_vnd"].median())
+            match_val = (
+                f"{rec['total_matches']} configs"
+                if rec["mode"] == "matched"
+                else f"0 exact · {len(ranked)} closest"
+            )
+            match_sub = (
+                f"{rec['in_budget_count']} point-in-budget"
+                if rec["mode"] == "matched"
+                else "Closest by budget distance"
+            )
+
+            st.markdown(
+                f'<div class="metrics-strip metrics-strip-4">'
+                f'  <div class="metric-cell"><div class="metric-cell-label">Matched Configurations</div>'
+                f'    <div class="metric-cell-val">{html.escape(match_val)}</div>'
+                f'    <div class="metric-cell-sub">{html.escape(match_sub)}</div></div>'
+                f'  <div class="metric-cell"><div class="metric-cell-label">Top Recommended Match</div>'
+                f'    <div class="metric-cell-val">{html.escape(best_label)}</div>'
+                f'    <div class="metric-cell-sub">Fit Score {float(best_row["fit_score"]):.1f}%</div></div>'
+                f'  <div class="metric-cell"><div class="metric-cell-label">Median Match Estimate</div>'
+                f'    <div class="metric-cell-val">{ui_helpers.format_short_vnd(median_price)}</div>'
+                f'    <div class="metric-cell-sub">Across top {len(ranked)} ranked rows</div></div>'
+                f'  <div class="metric-cell"><div class="metric-cell-label">Target Budget Window</div>'
+                f'    <div class="metric-cell-val">{committed_q["budget_min_m"]:,}M – {committed_q["budget_max_m"]:,}M</div>'
+                f'    <div class="metric-cell-sub">{committed_q["year_min"]}–{committed_q["year_max"]} · {html.escape(committed_q["brand"])}</div></div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+            rank_tags = ("#1 TOP FIT", "#2 ALTERNATIVE", "#3 ALTERNATIVE")
+            cards_html = []
+            for idx, (_, row) in enumerate(highlights.iterrows()):
+                p10 = row.get("p10_vnd")
+                p90 = row.get("p90_vnd")
+                if pd.notna(p10) and pd.notna(p90):
+                    band_str = f"P10–P90: {ui_helpers.format_short_vnd(p10).replace(' VND', '')} – {ui_helpers.format_short_vnd(p90)}"
+                else:
+                    band_str = "P10–P90: Unavailable"
+                eng_str = f" · {float(row['engine_capacity']):.1f}L" if pd.notna(row.get("engine_capacity")) else ""
+                specs_line = (
+                    f"{row['body_type']} · {row['transmission']} · {row['fuel_type']} · "
+                    f"{int(row['seats'])} seats{eng_str} · {int(row['train_rows']):,} ads"
+                )
+                rank_cls = " rec-rank-1" if idx == 0 else ""
+                tag_txt = rank_tags[idx] if idx < len(rank_tags) else f"#{idx + 1} MATCH"
+                cards_html.append(
+                    f'<div class="rec-card{rank_cls}">'
+                    f'  <div>'
+                    f'    <div class="rec-top-row">'
+                    f'      <span class="rec-rank-tag">{tag_txt}</span>'
+                    f'      <span class="rec-fit-pill">{float(row["fit_score"]):.1f}% Fit</span>'
+                    f'    </div>'
+                    f'    <div class="rec-title">{html.escape(str(row["nameplate"]))} ({int(row["manufacture_year"])})</div>'
+                    f'    <div class="rec-price">{ui_helpers.format_short_vnd(row["price_vnd"])}</div>'
+                    f'    <div class="rec-band">{html.escape(band_str)}</div>'
+                    f'  </div>'
+                    f'  <div class="rec-specs">{html.escape(specs_line)}</div>'
+                    f'</div>'
+                )
+            st.markdown(f'<div class="rec-cards-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
+
+        # Stage 2: Budget Window vs P10-P90 Chart
+        with st.container(key=f"bs_reveal_s2_{seq}", border=True):
+            st.plotly_chart(
+                charts.budget_recommendations_figure(
+                    ranked,
+                    committed_q["budget_min_vnd"],
+                    committed_q["budget_max_vnd"],
+                ),
+                width="stretch",
+            )
+
+        # Stage 3: Ranked Valuation Schedule Table & 1-Click Dossier Inspect
+        with st.container(key=f"bs_reveal_s3_{seq}", border=True):
+            st.markdown(
+                '<div class="panel-header">Ranked Valuation Schedule</div>'
+                '<div class="panel-caption">Modal specs per nameplate and age-median mileage are imputed identically to single-car valuation.</div>',
+                unsafe_allow_html=True,
+            )
+            tbl = pd.DataFrame({
+                "Model": ranked["model"].astype(str),
+                "Year": pd.to_numeric(ranked["manufacture_year"], errors="coerce").astype("Int64"),
+                "Est. Price (VND)": pd.to_numeric(ranked["price_vnd"], errors="coerce").astype("Int64"),
+                "P10–P90": [
+                    f"{float(r['p10_vnd']) / 1e6:,.0f}–{float(r['p90_vnd']) / 1e6:,.0f}M"
+                    if pd.notna(r.get("p10_vnd")) and pd.notna(r.get("p90_vnd"))
+                    else "N/A"
+                    for _, r in ranked.iterrows()
+                ],
+                "Fit": pd.to_numeric(ranked["fit_score"], errors="coerce"),
+                "Profile": [
+                    f"{r['body_type']} · "
+                    f"{'Auto' if str(r['transmission']) == 'Automatic' else ('MT' if str(r['transmission']) == 'Manual' else r['transmission'])} · "
+                    f"{'Gas' if str(r['fuel_type']) == 'Gasoline' else ('EV' if str(r['fuel_type']) == 'Electric' else r['fuel_type'])} · "
+                    f"{int(r['seats'])}s"
+                    for _, r in ranked.iterrows()
+                ],
+                "Ads": pd.to_numeric(ranked["train_rows"], errors="coerce").astype("Int64"),
+            })
+            st.dataframe(
+                tbl,
+                width="stretch",
+                height=min(380, 42 + 35 * len(tbl)),
+                hide_index=True,
+                column_config={
+                    "Year": st.column_config.NumberColumn(format="%d"),
+                    "Est. Price (VND)": st.column_config.NumberColumn(format="localized", alignment="right"),
+                    "Fit": st.column_config.NumberColumn(format="%.1f%%", alignment="right"),
+                    "Ads": st.column_config.NumberColumn(format="localized", alignment="right"),
+                },
+            )
+
+            inspect_indices = list(range(len(ranked)))
+            if st.session_state.get("bs_inspect_idx", 0) not in inspect_indices:
+                st.session_state["bs_inspect_idx"] = 0
+
+            h1, h2 = st.columns([1.85, 1.0], gap="medium", vertical_alignment="bottom")
+            with h1:
+                selected_idx = st.selectbox(
+                    "Inspect a recommended vehicle in Single-Vehicle Valuation",
+                    options=inspect_indices,
+                    key="bs_inspect_idx",
+                    format_func=lambda idx: (
+                        f"#{idx + 1} · {ranked.iloc[idx]['nameplate']} ({int(ranked.iloc[idx]['manufacture_year'])}) — "
+                        f"{ui_helpers.format_short_vnd(ranked.iloc[idx]['price_vnd'])} ({ranked.iloc[idx]['fit_score']:.1f}% fit)"
+                    ),
+                )
+            with h2:
+                selected_row = ranked.iloc[int(selected_idx)].to_dict()
+                st.button(
+                    "Inspect in Valuation Dossier →",
+                    key="bs_inspect_btn",
+                    type="secondary",
+                    width="stretch",
+                    on_click=_inspect_recommended_vehicle,
+                    args=(selected_row, catalog),
+                )
+
+
 def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
     _ensure_state(catalog)
     _render_hero()
     _render_scenarios_strip(catalog)
 
     st.markdown('<div id="valuation-workspace" class="scroll-anchor" style="height:0.65rem;"></div>', unsafe_allow_html=True)
-    _render_section_opener(
-        "01 · Valuation Workspace",
-        "Vehicle Specification & Valuation Dossier",
-        note="Adjust any specification below to recompute point price, conformal interval, and structural warnings in real time.",
-    )
+    mode = st.session_state.get("ui_workspace_mode", "single")
+    if mode == "budget":
+        _render_section_opener(
+            "01 · Valuation Workspace",
+            "Budget Search & Lineup Recommender",
+            note="Filter by brand, model lineup, and buyer budget; LightGBM v2 scores feasible configurations on demand.",
+        )
+    else:
+        _render_section_opener(
+            "01 · Valuation Workspace",
+            "Vehicle Specification & Valuation Dossier",
+            note="Adjust any specification below to recompute point price, conformal interval, and structural warnings in real time.",
+        )
+
+    with st.container(key="workspace_mode_bar"):
+        m1, m2 = st.columns(2, gap="small")
+        with m1:
+            st.button(
+                "Single-Vehicle Valuation",
+                key="mode_btn_single",
+                type="primary" if mode == "single" else "secondary",
+                width="stretch",
+                on_click=_set_workspace_mode,
+                args=("single",),
+            )
+        with m2:
+            st.button(
+                "Budget & Lineup Search",
+                key="mode_btn_budget",
+                type="primary" if mode == "budget" else "secondary",
+                width="stretch",
+                on_click=_set_workspace_mode,
+                args=("budget",),
+            )
+
+    if mode == "budget":
+        _render_budget_search_workspace(catalog)
+        return
 
     left_col, right_col = st.columns([0.95, 1.45], gap="large")
 

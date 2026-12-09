@@ -20,6 +20,36 @@ import pandas as pd
 AUTO_IMPUTE_LABEL = "Auto-impute (Leave blank)"
 CUSTOM_BRAND_OPTION = "Other / Enter custom brand..."
 CUSTOM_MODEL_OPTION = "Other / Enter custom model..."
+ALL_MODELS_OPTION = "All Models"
+ALL_BODY_OPTION = "All Body Types"
+ALL_TRANS_OPTION = "All Transmissions"
+ALL_FUEL_OPTION = "All Fuel Types"
+BUDGET_SORT_OPTIONS: tuple[str, ...] = (
+    "Best Budget Fit",
+    "Newest Model Year",
+    "Most Liquid in Market",
+    "Lowest Estimated Price",
+)
+_PLACEHOLDER_MODELS = frozenset({"unknown", "dòng khác", "other"})
+_PLACEHOLDER_BRANDS = frozenset({"all", "unknown", "hãng khác", "other"})
+LINEUP_COLUMNS: tuple[str, ...] = (
+    "brand",
+    "model",
+    "nameplate",
+    "manufacture_year",
+    "price_vnd",
+    "p10_vnd",
+    "p50_vnd",
+    "p90_vnd",
+    "body_type",
+    "transmission",
+    "fuel_type",
+    "seats",
+    "engine_capacity",
+    "mileage_km",
+    "train_rows",
+    "retention_rate",
+)
 LOGO_EXTENSIONS = (".png", ".svg", ".webp", ".jpg", ".jpeg")
 LOGO_PREFERRED_STEMS = ("hust_logo", "logo", "bachkhoa", "hust")
 
@@ -627,4 +657,301 @@ def market_tables(bundle_dir: Path) -> dict[str, pd.DataFrame]:
         "top_nameplates": top_nameplates,
         "brand_retention": brand_retention,
         "province_index": province_index,
+    }
+
+
+def budget_brand_options(catalog: dict) -> list[str]:
+    """Return real brand names for Budget Search (excluding corpus noise like 'All'/'Unknown')."""
+    brands = [
+        str(b)
+        for b in catalog.get("brands", [])
+        if str(b).strip() and _key(b) not in _PLACEHOLDER_BRANDS
+    ]
+    return brands if brands else [str(b) for b in catalog.get("brands", []) if str(b).strip()]
+
+
+def brand_candidate_models(
+    catalog: dict,
+    brand: str,
+    min_train_rows: int = 5,
+    max_models: int = 80,
+) -> list[tuple[str, int]]:
+    """Return representative `(model, count)` pairs for `brand`, omitting placeholder labels."""
+    pairs = catalog.get("models_by_brand", {}).get(brand, [])
+    valid = [
+        (str(m), int(c))
+        for m, c in pairs
+        if str(m).strip() and _key(m) not in _PLACEHOLDER_MODELS
+    ]
+    if not valid:
+        valid = [(str(m), int(c)) for m, c in pairs if str(m).strip()]
+    popular = [(m, c) for m, c in valid if c >= min_train_rows]
+    chosen = popular if popular else valid
+    return chosen[:max_models]
+
+
+def score_brand_lineup(
+    predictor,
+    catalog: dict,
+    brand: str,
+    year_min: int,
+    year_max: int,
+    model: str = ALL_MODELS_OPTION,
+) -> pd.DataFrame:
+    """Vectorized LightGBM v2 valuation across `(brand, model, year)` configurations."""
+    from src.data_prep import missing
+    from src.features import build_features, extend
+    from src.models.predict import CATEGORICAL_FILLS
+
+    lo_yr = int(min(year_min, year_max))
+    hi_yr = int(max(year_min, year_max))
+    if model and model != ALL_MODELS_OPTION:
+        target_models = [(str(model).strip(), lookup_segment_stats(catalog, brand, model)[0])]
+    else:
+        target_models = brand_candidate_models(catalog, brand)
+
+    if not target_models or hi_yr < lo_yr:
+        return pd.DataFrame(columns=list(LINEUP_COLUMNS))
+
+    rows: list[dict] = []
+    idx = 0
+    for model_name, _ in target_models:
+        for yr in range(lo_yr, hi_yr + 1):
+            idx += 1
+            rows.append(
+                predictor._normalise({
+                    "listing_id": f"BS_{idx}",
+                    "brand": brand,
+                    "model": model_name,
+                    "manufacture_year": yr,
+                })
+            )
+
+    missing.fill_engine_from_trim(rows)
+    for col in CATEGORICAL_FILLS:
+        missing.fill_categorical(rows, predictor.impute["categorical"][col])
+    missing.fill_seats_from_mapping(rows, predictor.impute["seats"])
+    missing.fill_median_by_age(rows, predictor.impute["mileage_by_age"], reference_year=predictor.reference_year)
+    missing.fill_median_by_group(rows, predictor.impute["engine_by_model"])
+    missing.fill_median_by_age(rows, predictor.impute["engine_by_age"], reference_year=predictor.reference_year)
+    for target in rows:
+        val = str(target.get("model") or "")
+        target["model_group"] = "Other" if (not val or _key(val) in predictor.rare_models) else val
+
+    frame = pd.DataFrame(rows)
+    frame["manufacture_year"] = pd.to_numeric(frame["manufacture_year"], errors="coerce")
+    for col in ("mileage_km", "engine_capacity", "seats"):
+        frame[col] = pd.to_numeric(frame[col], errors="coerce")
+
+    prepared = build_features.apply_stats(
+        build_features.add_stateless(frame, predictor.reference_year),
+        predictor.feature_stats,
+    )
+    cohort = frame[["listing_id", "model", "sub_model_trim", "engine_capacity", "imputed"]].copy()
+    extended = extend.extend_split(cohort, prepared)
+    matrix = predictor._matrix(extended)
+
+    prices = np.round(np.exp(predictor.model.predict(matrix))).astype(np.int64)
+    if predictor.quantiles is not None:
+        raw_low = np.exp(predictor.quantiles[0.10].predict(matrix) + predictor.shift_low)
+        raw_mid = np.exp(predictor.quantiles[0.50].predict(matrix))
+        raw_high = np.exp(predictor.quantiles[0.90].predict(matrix) + predictor.shift_high)
+        p10_vals: object = np.round(np.minimum(raw_low, raw_high)).astype(np.int64)
+        p50_vals: object = np.round(raw_mid).astype(np.int64)
+        p90_vals: object = np.round(np.maximum(raw_low, raw_high)).astype(np.int64)
+    else:
+        p10_vals = [None] * len(frame)
+        p50_vals = [None] * len(frame)
+        p90_vals = [None] * len(frame)
+
+    retention_map = {_key(k): float(v) for k, v in (predictor.feature_stats.get("brand_retention_rate") or {}).items()}
+    ret_rate = retention_map.get(_key(brand), float("nan"))
+
+    train_counts = [
+        int(predictor.brand_model_counts.get(_key(f"{row['brand']}|{row['model']}"), 0))
+        for row in rows
+    ]
+    seats_clean = pd.to_numeric(frame["seats"], errors="coerce").fillna(5).round().astype(int)
+    eng_clean = pd.to_numeric(frame["engine_capacity"], errors="coerce").round(1)
+    km_clean = pd.to_numeric(frame["mileage_km"], errors="coerce").fillna(0).round().astype(int)
+
+    out = pd.DataFrame({
+        "brand": frame["brand"].astype(str),
+        "model": frame["model"].astype(str),
+        "nameplate": (frame["brand"].astype(str) + " " + frame["model"].astype(str)),
+        "manufacture_year": frame["manufacture_year"].astype(int),
+        "price_vnd": prices,
+        "p10_vnd": p10_vals,
+        "p50_vnd": p50_vals,
+        "p90_vnd": p90_vals,
+        "body_type": frame["body_type"].astype(str),
+        "transmission": frame["transmission"].astype(str),
+        "fuel_type": frame["fuel_type"].astype(str),
+        "seats": seats_clean,
+        "engine_capacity": eng_clean,
+        "mileage_km": km_clean,
+        "train_rows": train_counts,
+        "retention_rate": ret_rate,
+    })
+    return out[list(LINEUP_COLUMNS)].reset_index(drop=True)
+
+
+def rank_budget_candidates(
+    lineup_df: pd.DataFrame,
+    budget_min_vnd: float,
+    budget_max_vnd: float,
+    *,
+    model: str = ALL_MODELS_OPTION,
+    body_type: str = ALL_BODY_OPTION,
+    transmission: str = ALL_TRANS_OPTION,
+    fuel_type: str = ALL_FUEL_OPTION,
+    sort_by: str = "Best Budget Fit",
+    max_rows: int = 30,
+) -> dict:
+    """Filter and score `(brand, model, year)` configurations against a buyer budget window."""
+    if lineup_df.empty:
+        empty = lineup_df.copy()
+        return {
+            "mode": "empty_filters",
+            "ranked": empty,
+            "highlights": empty,
+            "total_matches": 0,
+            "in_budget_count": 0,
+        }
+
+    df = lineup_df.copy()
+    if model and model != ALL_MODELS_OPTION:
+        df = df[df["model"].astype(str).map(_key) == _key(model)]
+    if body_type and body_type != ALL_BODY_OPTION:
+        df = df[df["body_type"].astype(str).map(_key) == _key(body_type)]
+    if transmission and transmission != ALL_TRANS_OPTION:
+        df = df[df["transmission"].astype(str).map(_key) == _key(transmission)]
+    if fuel_type and fuel_type != ALL_FUEL_OPTION:
+        df = df[df["fuel_type"].astype(str).map(_key) == _key(fuel_type)]
+
+    if df.empty:
+        return {
+            "mode": "empty_filters",
+            "ranked": df,
+            "highlights": df,
+            "total_matches": 0,
+            "in_budget_count": 0,
+        }
+
+    b_lo = float(min(budget_min_vnd, budget_max_vnd))
+    b_hi = float(max(budget_min_vnd, budget_max_vnd))
+    b_mid = 0.5 * (b_lo + b_hi)
+    b_span = max(b_hi - b_lo, 1.0)
+    b_half = max(0.5 * (b_hi - b_lo), 0.08 * max(b_mid, 1.0))
+
+    price = pd.to_numeric(df["price_vnd"], errors="coerce").to_numpy(dtype=float)
+    p10 = pd.to_numeric(df["p10_vnd"], errors="coerce").to_numpy(dtype=float)
+    p90 = pd.to_numeric(df["p90_vnd"], errors="coerce").to_numpy(dtype=float)
+    train_rows = pd.to_numeric(df["train_rows"], errors="coerce").fillna(0.0).to_numpy(dtype=float)
+    years = pd.to_numeric(df["manufacture_year"], errors="coerce").fillna(0.0).to_numpy(dtype=float)
+
+    in_budget = (price >= b_lo) & (price <= b_hi)
+    budget_gap = np.where(in_budget, 0.0, np.where(price > b_hi, price - b_hi, price - b_lo))
+
+    has_band = np.isfinite(p10) & np.isfinite(p90)
+    inter = np.where(has_band, np.maximum(0.0, np.minimum(p90, b_hi) - np.maximum(p10, b_lo)), 0.0)
+    band_w = np.where(has_band, np.maximum(p90 - p10, 1.0), 1.0)
+    raw_overlap = np.clip(np.maximum(inter / band_w, 0.85 * inter / b_span), 0.0, 1.0)
+    overlap_score = np.where(has_band, raw_overlap, in_budget.astype(float))
+    band_overlaps = np.where(has_band, (p10 <= b_hi) & (p90 >= b_lo), in_budget)
+
+    gap_scale = max(0.20 * b_mid, 25_000_000.0)
+    prox_inside = 1.0 - 0.30 * np.minimum(np.abs(price - b_mid) / b_half, 1.0)
+    prox_outside = 0.68 * np.exp(-np.abs(budget_gap) / gap_scale)
+    prox_score = np.where(in_budget, prox_inside, prox_outside)
+
+    liq_score = np.minimum(np.log1p(np.maximum(train_rows, 0.0)) / np.log1p(500.0), 1.0)
+    band_rel_w = np.where(has_band, (p90 - p10) / np.maximum(price, 1.0), 0.30)
+    tight_score = np.where(has_band, 1.0 - np.minimum(band_rel_w / 0.60, 1.0), 0.50)
+    conf_score = 0.70 * liq_score + 0.30 * tight_score
+
+    yr_min = float(np.min(years))
+    yr_max = float(np.max(years))
+    recency_score = (years - yr_min) / max(yr_max - yr_min, 1.0)
+
+    fit_score = np.round(
+        100.0 * (0.72 * (0.60 * prox_score + 0.40 * overlap_score) + 0.18 * conf_score + 0.10 * recency_score),
+        1,
+    )
+    match_tier = np.where(
+        in_budget,
+        "In Budget",
+        np.where(band_overlaps, "Band Overlap", "Closest Alternative"),
+    )
+
+    df["fit_score"] = fit_score
+    df["match_tier"] = match_tier
+    df["budget_gap_vnd"] = np.round(budget_gap).astype(np.int64)
+    df["in_budget"] = in_budget
+    df["band_overlaps"] = band_overlaps
+
+    matched_mask = in_budget | band_overlaps
+    if bool(matched_mask.any()):
+        mode = "matched"
+        pool = df[matched_mask].copy()
+    else:
+        mode = "closest_fallback"
+        pool = (
+            df.assign(_abs_gap=np.abs(df["budget_gap_vnd"]))
+            .sort_values(["_abs_gap", "fit_score"], ascending=[True, False])
+            .drop(columns=["_abs_gap"])
+            .head(6)
+            .copy()
+        )
+
+    pool["_tier_rank"] = np.where(pool["in_budget"], 0, 1)
+    pool["_abs_gap"] = np.abs(pool["budget_gap_vnd"])
+    if sort_by == "Newest Model Year":
+        sort_cols = ["_tier_rank", "manufacture_year", "fit_score", "train_rows"]
+        sort_asc = [True, False, False, False]
+    elif sort_by == "Most Liquid in Market":
+        sort_cols = ["_tier_rank", "train_rows", "fit_score", "manufacture_year"]
+        sort_asc = [True, False, False, False]
+    elif sort_by == "Lowest Estimated Price":
+        sort_cols = ["_tier_rank", "price_vnd", "fit_score"]
+        sort_asc = [True, True, False]
+    elif mode == "closest_fallback":
+        sort_cols = ["_abs_gap", "fit_score", "train_rows", "manufacture_year"]
+        sort_asc = [True, False, False, False]
+    else:
+        sort_cols = ["_tier_rank", "fit_score", "train_rows", "manufacture_year"]
+        sort_asc = [True, False, False, False]
+
+    pool = (
+        pool.sort_values(sort_cols, ascending=sort_asc)
+        .drop(columns=["_tier_rank", "_abs_gap"])
+        .reset_index(drop=True)
+    )
+
+    if model == ALL_MODELS_OPTION and pool["model"].nunique() > 1:
+        picked_indices: list[int] = []
+        seen_models: set[str] = set()
+        for row_idx, row in pool.iterrows():
+            m_key = _key(row["model"])
+            if m_key not in seen_models:
+                picked_indices.append(int(row_idx))
+                seen_models.add(m_key)
+                if len(picked_indices) == 3:
+                    break
+        if len(picked_indices) < min(3, len(pool)):
+            for row_idx in pool.index:
+                if int(row_idx) not in picked_indices:
+                    picked_indices.append(int(row_idx))
+                    if len(picked_indices) == min(3, len(pool)):
+                        break
+        highlights = pool.iloc[picked_indices].reset_index(drop=True)
+    else:
+        highlights = pool.head(3).reset_index(drop=True)
+
+    return {
+        "mode": mode,
+        "ranked": pool.head(max_rows).reset_index(drop=True),
+        "highlights": highlights,
+        "total_matches": int(len(pool)) if mode == "matched" else 0,
+        "in_budget_count": int(pool["in_budget"].sum()),
     }
