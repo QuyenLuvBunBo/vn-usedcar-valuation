@@ -955,3 +955,184 @@ def rank_budget_candidates(
         "total_matches": int(len(pool)) if mode == "matched" else 0,
         "in_budget_count": int(pool["in_budget"].sum()),
     }
+
+
+def score_brand_year_snapshot(
+    predictor,
+    catalog: dict,
+    brand: str,
+    manufacture_year: int,
+    *,
+    mileage_km: float | None = None,
+    location_province: str = "",
+    origin: str = "",
+    seller_type: str = "",
+    body_type: str = "",
+    transmission: str = "",
+    fuel_type: str = "",
+    seats: int | None = None,
+    engine_capacity: float | None = None,
+    price_vnd: float | None = None,
+) -> pd.DataFrame:
+    """Evaluate all representative models of `brand` for one `manufacture_year` in vectorized batch.
+
+    Optional usage/market fields (`mileage_km`, `location_province`, `origin`, `seller_type`,
+    `price_vnd`) are passed directly into LightGBM inference (matching `predict_one` with 0-VND
+    parity). Optional vehicle-class fields (`body_type`, `transmission`, `fuel_type`, `seats`,
+    `engine_capacity`) filter against each model's authentic modal profile so the table never
+    fabricates non-existent specs (e.g. a 7-seat hatchback).
+    """
+    from src.data_prep import missing
+    from src.features import build_features, extend
+    from src.models.predict import CATEGORICAL_FILLS
+
+    cols = list(LINEUP_COLUMNS) + ["assessment", "delta"]
+    target_models = brand_candidate_models(catalog, brand)
+    if not target_models:
+        return pd.DataFrame(columns=cols)
+
+    asking = (
+        float(price_vnd)
+        if (price_vnd is not None and np.isfinite(float(price_vnd)) and float(price_vnd) > 0)
+        else None
+    )
+
+    raw_rows: list[dict] = []
+    work_rows: list[dict] = []
+    for idx, (model_name, _) in enumerate(target_models, start=1):
+        rec = build_record(
+            brand,
+            model_name,
+            int(manufacture_year),
+            mileage_km=mileage_km,
+            location_province=location_province,
+            origin=origin,
+            seller_type=seller_type,
+            price_vnd=asking,
+        )
+        rec["listing_id"] = f"SV_{idx}"
+        norm = predictor._normalise(rec)
+        raw_rows.append(dict(norm))
+        row_copy = dict(norm)
+        if row_copy.get("odometer_placeholder") is not None:
+            row_copy["mileage_km"] = ""
+        work_rows.append(row_copy)
+
+    missing.fill_engine_from_trim(work_rows)
+    for col in CATEGORICAL_FILLS:
+        missing.fill_categorical(work_rows, predictor.impute["categorical"][col])
+    missing.fill_seats_from_mapping(work_rows, predictor.impute["seats"])
+    missing.fill_median_by_age(work_rows, predictor.impute["mileage_by_age"], reference_year=predictor.reference_year)
+    missing.fill_median_by_group(work_rows, predictor.impute["engine_by_model"])
+    missing.fill_median_by_age(work_rows, predictor.impute["engine_by_age"], reference_year=predictor.reference_year)
+    for target in work_rows:
+        val = str(target.get("model") or "")
+        target["model_group"] = "Other" if (not val or _key(val) in predictor.rare_models) else val
+
+    frame = pd.DataFrame(work_rows)
+    frame["manufacture_year"] = pd.to_numeric(frame["manufacture_year"], errors="coerce")
+    for col in ("mileage_km", "engine_capacity", "seats"):
+        frame[col] = pd.to_numeric(frame[col], errors="coerce")
+
+    prepared = build_features.apply_stats(
+        build_features.add_stateless(frame, predictor.reference_year),
+        predictor.feature_stats,
+    )
+    cohort = frame[["listing_id", "model", "sub_model_trim", "engine_capacity", "imputed"]].copy()
+    extended = extend.extend_split(cohort, prepared)
+    matrix = predictor._matrix(extended)
+
+    prices_float = np.exp(predictor.model.predict(matrix))
+    prices = np.round(prices_float).astype(np.int64)
+    if predictor.quantiles is not None:
+        raw_low = np.exp(predictor.quantiles[0.10].predict(matrix) + predictor.shift_low)
+        raw_mid = np.exp(predictor.quantiles[0.50].predict(matrix))
+        raw_high = np.exp(predictor.quantiles[0.90].predict(matrix) + predictor.shift_high)
+        p10_float = np.minimum(raw_low, raw_high)
+        p90_float = np.maximum(raw_low, raw_high)
+        p10_vals: object = np.round(p10_float).astype(np.int64)
+        p50_vals: object = np.round(raw_mid).astype(np.int64)
+        p90_vals: object = np.round(p90_float).astype(np.int64)
+    else:
+        p10_float = np.full(len(frame), float("nan"))
+        p90_float = np.full(len(frame), float("nan"))
+        p10_vals = [None] * len(frame)
+        p50_vals = [None] * len(frame)
+        p90_vals = [None] * len(frame)
+
+    assessments: list[str] = []
+    deltas: list[float] = []
+    for i in range(len(frame)):
+        if asking is not None:
+            warns = predictor._warnings(raw_rows[i], extended.iloc[[i]], asking)
+            assess = predictor._assess_price(
+                asking,
+                float(prices_float[i]),
+                float(p10_float[i]),
+                float(p90_float[i]),
+                warns,
+            )
+            assessments.append(str(assess["label"]) if assess else "")
+            deltas.append(float(assess["delta"]) if assess else float("nan"))
+        else:
+            assessments.append("")
+            deltas.append(float("nan"))
+
+    retention_map = {_key(k): float(v) for k, v in (predictor.feature_stats.get("brand_retention_rate") or {}).items()}
+    ret_rate = retention_map.get(_key(brand), float("nan"))
+    train_counts = [
+        int(predictor.brand_model_counts.get(_key(f"{row['brand']}|{row['model']}"), 0))
+        for row in work_rows
+    ]
+    seats_clean = pd.to_numeric(frame["seats"], errors="coerce").fillna(5).round().astype(int)
+    eng_clean = pd.to_numeric(frame["engine_capacity"], errors="coerce").round(1)
+    km_clean = pd.to_numeric(frame["mileage_km"], errors="coerce").fillna(0).round().astype(int)
+
+    out = pd.DataFrame({
+        "brand": frame["brand"].astype(str),
+        "model": frame["model"].astype(str),
+        "nameplate": (frame["brand"].astype(str) + " " + frame["model"].astype(str)),
+        "manufacture_year": frame["manufacture_year"].astype(int),
+        "price_vnd": prices,
+        "p10_vnd": p10_vals,
+        "p50_vnd": p50_vals,
+        "p90_vnd": p90_vals,
+        "body_type": frame["body_type"].astype(str),
+        "transmission": frame["transmission"].astype(str),
+        "fuel_type": frame["fuel_type"].astype(str),
+        "seats": seats_clean,
+        "engine_capacity": eng_clean,
+        "mileage_km": km_clean,
+        "train_rows": train_counts,
+        "retention_rate": ret_rate,
+        "assessment": assessments,
+        "delta": deltas,
+    })
+
+    cleaned_body = _clean_optional_text(body_type)
+    cleaned_trans = _clean_optional_text(transmission)
+    cleaned_fuel = _clean_optional_text(fuel_type)
+    if cleaned_body and cleaned_body != ALL_BODY_OPTION:
+        out = out[out["body_type"].map(_key) == _key(cleaned_body)]
+    if cleaned_trans and cleaned_trans != ALL_TRANS_OPTION:
+        out = out[out["transmission"].map(_key) == _key(cleaned_trans)]
+    if cleaned_fuel and cleaned_fuel != ALL_FUEL_OPTION:
+        out = out[out["fuel_type"].map(_key) == _key(cleaned_fuel)]
+    if seats is not None and int(seats) > 0:
+        out = out[out["seats"] == int(seats)]
+    if engine_capacity is not None and np.isfinite(float(engine_capacity)) and float(engine_capacity) > 0:
+        out = out[(out["engine_capacity"] - float(engine_capacity)).abs() <= 0.25]
+
+    if out.empty:
+        return out[cols].reset_index(drop=True)
+
+    if asking is not None:
+        out = (
+            out.assign(_abs_diff=(out["price_vnd"].astype(float) - asking).abs())
+            .sort_values(["_abs_diff", "train_rows"], ascending=[True, False])
+            .drop(columns=["_abs_diff"])
+        )
+    else:
+        out = out.sort_values(["train_rows", "price_vnd"], ascending=[False, False])
+
+    return out[cols].reset_index(drop=True)

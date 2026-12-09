@@ -411,3 +411,117 @@ def budget_recommendations_figure(
         legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="left", x=0, font=dict(size=11)),
     )
     return fig
+
+
+def brand_models_comparison_figure(
+    df: pd.DataFrame,
+    brand: str,
+    year: int,
+    asking_vnd: float | None = None,
+) -> go.Figure:
+    """Horizontal P10–P90 price-band comparison across models of one brand for a given year."""
+    fig = go.Figure()
+    if df.empty:
+        return fig
+
+    top = df.head(12).iloc[::-1].reset_index(drop=True)
+    y_labels = [str(m) for m in top["model"]]
+
+    xs: list[float] = []
+    band_x: list[float | None] = []
+    band_y: list[str | None] = []
+    has_any_band = False
+    est_m: list[float] = []
+    customdata: list[list[str]] = []
+
+    for lbl, (_, row) in zip(y_labels, top.iterrows()):
+        price_val = float(row["price_vnd"])
+        price_m = price_val / 1e6
+        est_m.append(price_m)
+        xs.append(price_m)
+
+        p10_val = row.get("p10_vnd")
+        p90_val = row.get("p90_vnd")
+        if p10_val is not None and p90_val is not None and pd.notna(p10_val) and pd.notna(p90_val):
+            has_any_band = True
+            p10_m = float(p10_val) / 1e6
+            p90_m = float(p90_val) / 1e6
+            xs.extend([p10_m, p90_m])
+            band_x.extend([p10_m, p90_m, None])
+            band_y.extend([lbl, lbl, None])
+            band_str = f"{format_vnd(p10_val)} .. {format_vnd(p90_val)}"
+        else:
+            band_str = "Unavailable"
+
+        assess_lbl = str(row.get("assessment") or "")
+        assess_txt = f" · {assess_lbl}" if assess_lbl else ""
+        customdata.append([
+            str(row.get("nameplate") or ""),
+            format_vnd(price_val),
+            band_str,
+            f"{int(row.get('train_rows') or 0):,} ads{assess_txt}",
+        ])
+
+    if has_any_band:
+        fig.add_trace(go.Scatter(
+            x=band_x,
+            y=band_y,
+            mode="lines",
+            line=dict(color="rgba(125, 23, 34, 0.28)", width=9),
+            name="Fair Band (P10–P90)",
+            hoverinfo="skip",
+        ))
+
+    fig.add_trace(go.Scatter(
+        x=est_m,
+        y=y_labels,
+        mode="markers",
+        marker=dict(symbol="diamond", size=10, color=_BURGUNDY, line=dict(color="#FFFFFF", width=1.1)),
+        name="Estimated Fair Price",
+        customdata=customdata,
+        hovertemplate=(
+            "<b>%{customdata[0]}</b><br>"
+            "Estimated: %{customdata[1]}<br>"
+            "P10–P90: %{customdata[2]}<br>"
+            "Support: %{customdata[3]}<extra></extra>"
+        ),
+    ))
+
+    asking_m: float | None = None
+    if asking_vnd is not None and pd.notna(asking_vnd) and float(asking_vnd) > 0:
+        asking_m = float(asking_vnd) / 1e6
+        xs.append(asking_m)
+
+    span = max(max(xs) - min(xs), 80.0) if xs else 100.0
+    pad = max(span * 0.14, 40.0)
+    x_range = [max(0.0, min(xs) - pad), max(xs) + pad] if xs else [0.0, 1000.0]
+
+    if asking_m is not None:
+        x_mid = 0.5 * (x_range[0] + x_range[1])
+        fig.add_vline(x=asking_m, line_dash="dash", line_color=_GOLD, line_width=1.6)
+        fig.add_annotation(
+            x=asking_m,
+            y=1.01,
+            xref="x",
+            yref="paper",
+            xanchor="right" if asking_m > x_mid else "left",
+            xshift=-5 if asking_m > x_mid else 5,
+            yanchor="bottom",
+            showarrow=False,
+            text=f"Asking ({asking_m:,.0f}M)",
+            font=dict(size=11, color=_GOLD),
+        )
+
+    fig.update_layout(
+        title=dict(text=f"{brand} Lineup Valuations ({int(year)} Model Year)", font=_TITLE_FONT, y=0.97, yanchor="top"),
+        height=max(290, 72 + 29 * len(top)),
+        margin=dict(l=12, r=18, t=66, b=66),
+        font=_FONT,
+        hoverlabel=_HOVERLABEL,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        xaxis=dict(title="Price (Million VND)", range=x_range, showgrid=True, gridcolor=_GRID, zeroline=False),
+        yaxis=dict(automargin=True),
+        legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="left", x=0, font=dict(size=11)),
+    )
+    return fig
