@@ -1133,26 +1133,17 @@ div[data-baseweb="input"] > div,
 }
 [class*="st-key-bs_reveal_s1_"],
 [class*="st-key-bs_reveal_s2_"],
-[class*="st-key-bs_reveal_s3_"],
-[class*="st-key-sv_reveal_s1_"],
-[class*="st-key-sv_reveal_s2_"],
-[class*="st-key-sv_reveal_s3_"] {
+[class*="st-key-bs_reveal_s3_"] {
     animation: editorialStageReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
     will-change: opacity, transform;
 }
-[class*="st-key-bs_reveal_s1_"],
-[class*="st-key-sv_reveal_s1_"] { animation-delay: 20ms; }
-[class*="st-key-bs_reveal_s2_"],
-[class*="st-key-sv_reveal_s2_"] { animation-delay: 180ms; }
-[class*="st-key-bs_reveal_s3_"],
-[class*="st-key-sv_reveal_s3_"] { animation-delay: 340ms; }
+[class*="st-key-bs_reveal_s1_"] { animation-delay: 20ms; }
+[class*="st-key-bs_reveal_s2_"] { animation-delay: 180ms; }
+[class*="st-key-bs_reveal_s3_"] { animation-delay: 340ms; }
 @media (prefers-reduced-motion: reduce) {
     [class*="st-key-bs_reveal_s1_"],
     [class*="st-key-bs_reveal_s2_"],
-    [class*="st-key-bs_reveal_s3_"],
-    [class*="st-key-sv_reveal_s1_"],
-    [class*="st-key-sv_reveal_s2_"],
-    [class*="st-key-sv_reveal_s3_"] {
+    [class*="st-key-bs_reveal_s3_"] {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
@@ -1235,29 +1226,6 @@ def cached_brand_lineup(
     )
 
 
-@st.cache_data(show_spinner=False)
-def cached_brand_year_snapshot(bundle_path: str, spec_json: str) -> pd.DataFrame:
-    predictor = load_predictor(bundle_path)
-    catalog = get_catalog(bundle_path)
-    spec = json.loads(spec_json)
-    return ui_helpers.score_brand_year_snapshot(
-        predictor,
-        catalog,
-        spec["brand"],
-        int(spec["year"]),
-        mileage_km=spec.get("mileage_km"),
-        location_province=spec.get("location_province") or "",
-        origin=spec.get("origin") or "",
-        seller_type=spec.get("seller_type") or "",
-        body_type=spec.get("body_type") or "",
-        transmission=spec.get("transmission") or "",
-        fuel_type=spec.get("fuel_type") or "",
-        seats=spec.get("seats"),
-        engine_capacity=spec.get("engine_capacity"),
-        price_vnd=spec.get("price_vnd"),
-    )
-
-
 _FORM_STATE_KEYS = (
     "ui_brand",
     "ui_custom_brand",
@@ -1276,8 +1244,6 @@ _FORM_STATE_KEYS = (
     "ui_origin",
     "ui_seller",
     "ui_active_preset",
-    "ui_committed_spec",
-    "ui_eval_seq",
     "ui_workspace_mode",
     "bs_brand",
     "bs_model",
@@ -1307,72 +1273,6 @@ def _save_market_snapshot() -> None:
         if key in st.session_state:
             saved[key] = st.session_state[key]
     st.session_state["_saved_market"] = saved
-
-
-def _norm_opt_num(val: object, *, as_int: bool = False) -> int | float | None:
-    if val is None or (isinstance(val, float) and pd.isna(val)):
-        return None
-    try:
-        num = float(val)
-    except (TypeError, ValueError):
-        return None
-    if num <= 0:
-        return None
-    return int(round(num)) if as_int else round(num, 4)
-
-
-def _norm_opt_nonneg(val: object) -> float | None:
-    if val is None or (isinstance(val, float) and pd.isna(val)):
-        return None
-    try:
-        num = float(val)
-    except (TypeError, ValueError):
-        return None
-    return round(num, 2) if num >= 0 else None
-
-
-def _current_single_spec(catalog: dict) -> dict:
-    budget_brands = ui_helpers.budget_brand_options(catalog)
-    default_brand = budget_brands[0] if budget_brands else catalog["brands"][0]
-    sel_brand = str(st.session_state.get("ui_brand") or default_brand)
-    if sel_brand == ui_helpers.CUSTOM_BRAND_OPTION:
-        brand_val = str(st.session_state.get("ui_custom_brand") or "").strip()
-        model_val = str(st.session_state.get("ui_custom_model") or "").strip()
-        is_all_models = False
-    else:
-        brand_val = sel_brand.strip()
-        sel_model = str(st.session_state.get("ui_model") or ui_helpers.ALL_MODELS_OPTION)
-        if sel_model == ui_helpers.CUSTOM_MODEL_OPTION:
-            model_val = str(st.session_state.get("ui_custom_model") or "").strip()
-            is_all_models = False
-        else:
-            model_val = sel_model.strip()
-            is_all_models = model_val == ui_helpers.ALL_MODELS_OPTION
-
-    return {
-        "brand": brand_val,
-        "model": model_val,
-        "is_all_models": is_all_models,
-        "year": int(st.session_state.get("ui_year") or 2022),
-        "sub_model_trim": str(st.session_state.get("ui_trim") or "").strip(),
-        "mileage_km": _norm_opt_nonneg(st.session_state.get("ui_mileage")),
-        "transmission": str(st.session_state.get("ui_transmission") or ui_helpers.AUTO_IMPUTE_LABEL),
-        "location_province": str(st.session_state.get("ui_province") or ui_helpers.AUTO_IMPUTE_LABEL),
-        "price_vnd": _norm_opt_num(st.session_state.get("ui_asking")),
-        "engine_capacity": _norm_opt_num(st.session_state.get("ui_engine")),
-        "body_type": str(st.session_state.get("ui_body") or ui_helpers.AUTO_IMPUTE_LABEL),
-        "fuel_type": str(st.session_state.get("ui_fuel") or ui_helpers.AUTO_IMPUTE_LABEL),
-        "seats": _norm_opt_num(st.session_state.get("ui_seats"), as_int=True),
-        "origin": str(st.session_state.get("ui_origin") or ui_helpers.AUTO_IMPUTE_LABEL),
-        "seller_type": str(st.session_state.get("ui_seller") or ui_helpers.AUTO_IMPUTE_LABEL),
-    }
-
-
-def _commit_single_valuation(catalog: dict) -> None:
-    st.session_state["ui_committed_spec"] = _current_single_spec(catalog)
-    st.session_state["ui_eval_seq"] = int(st.session_state.get("ui_eval_seq") or 0) + 1
-    st.session_state["_ui_just_evaluated"] = True
-    _save_form_snapshot()
 
 
 def _apply_preset(preset: dict, catalog: dict) -> None:
@@ -1410,34 +1310,12 @@ def _apply_preset(preset: dict, catalog: dict) -> None:
     st.session_state["ui_seller"] = rec.get("seller_type") or ui_helpers.AUTO_IMPUTE_LABEL
     st.session_state["ui_active_preset"] = preset["id"]
     st.session_state["ui_workspace_mode"] = "single"
-    _commit_single_valuation(catalog)
+    _save_form_snapshot()
 
 
 def _clear_active_preset() -> None:
     st.session_state["ui_active_preset"] = None
     _save_form_snapshot()
-
-
-def _on_ui_brand_change() -> None:
-    st.session_state["ui_active_preset"] = None
-    if st.session_state.get("ui_brand") != ui_helpers.CUSTOM_BRAND_OPTION:
-        st.session_state["ui_model"] = ui_helpers.ALL_MODELS_OPTION
-        st.session_state["ui_custom_model"] = ""
-    _save_form_snapshot()
-
-
-def _inspect_single_model_from_lineup(model_name: str, catalog: dict) -> None:
-    st.session_state["ui_model"] = str(model_name)
-    st.session_state["ui_custom_model"] = ""
-    # Keep usage/market fields while leaving modal-filtered specs auto-imputed for 0-VND parity
-    st.session_state["ui_body"] = ui_helpers.AUTO_IMPUTE_LABEL
-    st.session_state["ui_fuel"] = ui_helpers.AUTO_IMPUTE_LABEL
-    st.session_state["ui_transmission"] = ui_helpers.AUTO_IMPUTE_LABEL
-    st.session_state["ui_seats"] = None
-    st.session_state["ui_engine"] = None
-    st.session_state["ui_active_preset"] = None
-    st.session_state["ui_workspace_mode"] = "single"
-    _commit_single_valuation(catalog)
 
 
 def _set_workspace_mode(mode: str) -> None:
@@ -1522,7 +1400,7 @@ def _inspect_recommended_vehicle(row: dict, catalog: dict) -> None:
     st.session_state["ui_engine"] = None
     st.session_state["ui_active_preset"] = None
     st.session_state["ui_workspace_mode"] = "single"
-    _commit_single_valuation(catalog)
+    _save_form_snapshot()
 
 
 def _ensure_state(catalog: dict) -> None:
@@ -1531,44 +1409,20 @@ def _ensure_state(catalog: dict) -> None:
         for key in _FORM_STATE_KEYS:
             if key not in st.session_state and key in saved:
                 st.session_state[key] = saved[key]
+    elif "ui_brand" not in st.session_state:
+        _apply_preset(ui_helpers.PRESETS[0], catalog)
 
     budget_brands = ui_helpers.budget_brand_options(catalog)
-    preferred_brand = "Mazda" if "Mazda" in budget_brands else (budget_brands[0] if budget_brands else catalog["brands"][0])
-    default_single_defaults = {
-        "ui_brand": preferred_brand,
-        "ui_custom_brand": "",
-        "ui_model": ui_helpers.ALL_MODELS_OPTION,
-        "ui_custom_model": "",
-        "ui_trim": "",
-        "ui_year": min(2022, int(catalog["capture_year"])),
-        "ui_mileage": None,
-        "ui_transmission": ui_helpers.AUTO_IMPUTE_LABEL,
-        "ui_province": ui_helpers.AUTO_IMPUTE_LABEL,
-        "ui_asking": None,
-        "ui_engine": None,
-        "ui_body": ui_helpers.AUTO_IMPUTE_LABEL,
-        "ui_fuel": ui_helpers.AUTO_IMPUTE_LABEL,
-        "ui_seats": None,
-        "ui_origin": ui_helpers.AUTO_IMPUTE_LABEL,
-        "ui_seller": ui_helpers.AUTO_IMPUTE_LABEL,
-        "ui_active_preset": None,
-        "ui_committed_spec": None,
-        "ui_eval_seq": 0,
-    }
-    for key, val in default_single_defaults.items():
-        if key not in st.session_state:
-            st.session_state[key] = val
-
-    default_bs_brand = (
+    default_brand = (
         st.session_state.get("ui_brand")
         if st.session_state.get("ui_brand") in budget_brands
-        else preferred_brand
+        else budget_brands[0]
     )
     yr_lo = min(max(1995, int(catalog["year_min"])), int(catalog["capture_year"]))
     yr_hi = max(yr_lo, min(2025, int(catalog["capture_year"])))
     bs_defaults = {
         "ui_workspace_mode": "single",
-        "bs_brand": default_bs_brand,
+        "bs_brand": default_brand,
         "bs_model": ui_helpers.ALL_MODELS_OPTION,
         "bs_budget_m": (450, 750),
         "bs_years": (yr_lo, yr_hi),
@@ -1742,13 +1596,15 @@ def _render_hero() -> None:
 
 
 def _render_scenarios_strip(catalog: dict) -> None:
-    active_id = st.session_state.get("ui_active_preset")
+    is_budget_mode = st.session_state.get("ui_workspace_mode") == "budget"
+    active_id = None if is_budget_mode else st.session_state.get("ui_active_preset")
     active_preset = next((p for p in ui_helpers.PRESETS if p["id"] == active_id), None)
-    aside_txt = (
-        f"Active: {active_preset['title']} ({active_preset['year']})"
-        if active_preset
-        else "Custom manual configuration"
-    )
+    if is_budget_mode:
+        aside_txt = "Budget & Lineup Search active"
+    elif active_preset:
+        aside_txt = f"Active: {active_preset['title']} ({active_preset['year']})"
+    else:
+        aside_txt = "Custom manual configuration"
     _render_section_opener(
         "Curated Scenarios",
         "Quick Inspection Presets",
@@ -2191,7 +2047,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
         _render_section_opener(
             "01 · Valuation Workspace",
             "Vehicle Specification & Valuation Dossier",
-            note="Choose a brand, All Models or a specific nameplate, then click Run Valuation & Screening to reveal calibrated price bands and diagnostics.",
+            note="Adjust any specification below to recompute point price, conformal interval, and structural warnings in real time.",
         )
 
     with st.container(key="workspace_mode_bar"):
@@ -2225,12 +2081,12 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
         with st.container(border=True):
             st.markdown(
                 '<div class="panel-header">Vehicle Specifications</div>'
-                '<div class="panel-caption">Select Brand, Model (All Models or a single nameplate), and Year, then run valuation. Blank optional fields are auto-imputed.</div>',
+                '<div class="panel-caption">Required: Brand, Model, and Manufacture Year. Blank optional fields are imputed from training statistics.</div>',
                 unsafe_allow_html=True,
             )
             st.markdown('<div class="group-label group-label-first">Identity</div>', unsafe_allow_html=True)
 
-            brand_options = ui_helpers.budget_brand_options(catalog) + [ui_helpers.CUSTOM_BRAND_OPTION]
+            brand_options = list(catalog["brands"]) + [ui_helpers.CUSTOM_BRAND_OPTION]
             if st.session_state["ui_brand"] not in brand_options:
                 st.session_state["ui_brand"] = brand_options[0]
 
@@ -2238,7 +2094,7 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                 "Brand",
                 options=brand_options,
                 key="ui_brand",
-                on_change=_on_ui_brand_change,
+                on_change=_clear_active_preset,
                 format_func=lambda b: (
                     b if b == ui_helpers.CUSTOM_BRAND_OPTION
                     else f"{b} ({catalog['brand_totals'].get(b, 0):,})"
@@ -2261,27 +2117,18 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             else:
                 brand_value = selected_brand
                 model_pairs = catalog["models_by_brand"].get(selected_brand, [])
-                candidate_pairs = ui_helpers.brand_candidate_models(catalog, selected_brand)
                 model_counts = dict(model_pairs)
-                model_options = (
-                    [ui_helpers.ALL_MODELS_OPTION]
-                    + [m for m, _ in model_pairs]
-                    + [ui_helpers.CUSTOM_MODEL_OPTION]
-                )
+                model_options = [m for m, _ in model_pairs] + [ui_helpers.CUSTOM_MODEL_OPTION]
                 if st.session_state["ui_model"] not in model_options:
-                    st.session_state["ui_model"] = ui_helpers.ALL_MODELS_OPTION
+                    st.session_state["ui_model"] = model_options[0]
                 selected_model = st.selectbox(
                     "Model",
                     options=model_options,
                     key="ui_model",
                     on_change=_clear_active_preset,
                     format_func=lambda m: (
-                        f"{ui_helpers.ALL_MODELS_OPTION} ({len(candidate_pairs)} models)"
-                        if m == ui_helpers.ALL_MODELS_OPTION
-                        else (
-                            m if m == ui_helpers.CUSTOM_MODEL_OPTION
-                            else f"{m} ({model_counts.get(m, 0):,})"
-                        )
+                        m if m == ui_helpers.CUSTOM_MODEL_OPTION
+                        else f"{m} ({model_counts.get(m, 0):,})"
                     ),
                 )
                 if selected_model == ui_helpers.CUSTOM_MODEL_OPTION:
@@ -2423,249 +2270,14 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                         on_change=_clear_active_preset,
                     )
 
-            st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
-            st.button(
-                "Run Valuation & Screening",
-                key="ui_submit_btn",
-                type="primary",
-                width="stretch",
-                on_click=_commit_single_valuation,
-                args=(catalog,),
-            )
-
     _save_form_snapshot()
 
     with right_col:
-        current_spec = _current_single_spec(catalog)
-        committed_spec = st.session_state.get("ui_committed_spec")
-        is_synced = isinstance(committed_spec, dict) and committed_spec == current_spec
-
-        if not is_synced:
-            heading = (
-                "Specifications updated — run Valuation to refresh dossier"
-                if isinstance(committed_spec, dict)
-                else "Configure specifications or load a Quick Inspection Preset"
-            )
-            desc = (
-                "Estimated prices, conformal P10–P90 bands, anomaly diagnostics, and sensitivity curves "
-                "remain hidden until you click Run Valuation & Screening on the left (or select a scenario card above)."
-            )
-            chips = [
-                f'<span class="bs-chip"><strong>Brand</strong> {html.escape(current_spec["brand"] or "Pending")}</span>',
-                f'<span class="bs-chip"><strong>Model</strong> {html.escape(current_spec["model"] or "Pending")}</span>',
-                f'<span class="bs-chip"><strong>Year</strong> {current_spec["year"]}</span>',
-            ]
-            if current_spec["mileage_km"] is not None:
-                chips.append(f'<span class="bs-chip"><strong>Odometer</strong> {int(round(current_spec["mileage_km"])):,} km</span>')
-            if current_spec["price_vnd"] is not None:
-                chips.append(f'<span class="bs-chip"><strong>Asking</strong> {ui_helpers.format_short_vnd(current_spec["price_vnd"])}</span>')
-            if current_spec["location_province"] != ui_helpers.AUTO_IMPUTE_LABEL:
-                chips.append(f'<span class="bs-chip"><strong>Location</strong> {html.escape(current_spec["location_province"])}</span>')
-            with st.container(border=True):
-                st.markdown(
-                    f'<div class="bs-standby-card">'
-                    f'  <div class="bs-standby-kicker">LIGHTGBM V2 · CONFORMAL VALUATION &amp; ANOMALY SCREENING</div>'
-                    f'  <h3 class="bs-standby-title">{html.escape(heading)}</h3>'
-                    f'  <p class="bs-standby-desc">{html.escape(desc)}</p>'
-                    f'  <div class="bs-query-chips">{"".join(chips)}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
-            return
-
         if not brand_value.strip() or not model_value.strip():
             with st.container(border=True):
-                st.info("Enter both a **Brand** and **Model** on the left, then click **Run Valuation & Screening**.")
+                st.info("Enter both a **Brand** and **Model** on the left to compute a valuation.")
             return
 
-        just_evaluated = bool(st.session_state.pop("_ui_just_evaluated", False))
-        scan_slot = st.empty()
-        if just_evaluated:
-            target_lbl = (
-                f"{brand_value.strip()} · {ui_helpers.ALL_MODELS_OPTION} ({int(year_val)})"
-                if committed_spec["is_all_models"]
-                else f"{brand_value.strip()} {model_value.strip()} ({int(year_val)})"
-            )
-            scan_slot.markdown(
-                f'<div class="bs-scan-banner">'
-                f'  <div class="bs-scan-label">Computing LightGBM v2 valuation &amp; conformal P10–P90 band for '
-                f'<strong>{html.escape(target_lbl)}</strong>…</div>'
-                f'  <div class="bs-scan-track"><div class="bs-scan-bar"></div></div>'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
-
-        seq = int(st.session_state.get("ui_eval_seq") or 1)
-
-        # --- Branch A: All Models selected for this Brand + Year ---
-        if committed_spec["is_all_models"]:
-            spec_json = json.dumps(committed_spec, sort_keys=True, ensure_ascii=False)
-            snap_df = cached_brand_year_snapshot(str(DEFAULT_BUNDLE), spec_json)
-            if just_evaluated:
-                time.sleep(0.18)
-                scan_slot.empty()
-
-            if snap_df.empty:
-                with st.container(border=True):
-                    st.markdown(
-                        '<div class="panel-header">No Matching Models</div>'
-                        '<div class="panel-caption">No models under this brand match the optional Body Type, Transmission, '
-                        'Fuel, Seats, or Engine filters. Reset optional attributes to Auto-impute and run again.</div>',
-                        unsafe_allow_html=True,
-                    )
-                return
-
-            has_asking = committed_spec["price_vnd"] is not None
-            med_est = float(snap_df["price_vnd"].median())
-            lo_est = float(snap_df["price_vnd"].min())
-            hi_est = float(snap_df["price_vnd"].max())
-            lead = snap_df.iloc[0]
-
-            # Stage 1: Summary Strip + Top 3 Models Cards
-            with st.container(key=f"sv_reveal_s1_{seq}"):
-                fourth_label = "Closest to Asking" if has_asking else "Most Liquid Model"
-                fourth_val = str(lead["model"])
-                fourth_sub = (
-                    f"{ui_helpers.format_short_vnd(lead['price_vnd'])} · {lead['assessment']}"
-                    if has_asking and lead.get("assessment")
-                    else f"{int(lead['train_rows']):,} training ads"
-                )
-                st.markdown(
-                    f'<div class="metrics-strip metrics-strip-4">'
-                    f'  <div class="metric-cell"><div class="metric-cell-label">Models Evaluated</div>'
-                    f'    <div class="metric-cell-val">{len(snap_df)} models</div>'
-                    f'    <div class="metric-cell-sub">{html.escape(brand_value.strip())} · {int(year_val)}</div></div>'
-                    f'  <div class="metric-cell"><div class="metric-cell-label">Lineup Median Est.</div>'
-                    f'    <div class="metric-cell-val">{ui_helpers.format_short_vnd(med_est)}</div>'
-                    f'    <div class="metric-cell-sub">Calibrated asking prices</div></div>'
-                    f'  <div class="metric-cell"><div class="metric-cell-label">Lineup Price Spread</div>'
-                    f'    <div class="metric-cell-val">{ui_helpers.format_short_vnd(lo_est).replace(" VND", "")} – {ui_helpers.format_short_vnd(hi_est)}</div>'
-                    f'    <div class="metric-cell-sub">Lowest to highest model</div></div>'
-                    f'  <div class="metric-cell"><div class="metric-cell-label">{fourth_label}</div>'
-                    f'    <div class="metric-cell-val">{html.escape(fourth_val)}</div>'
-                    f'    <div class="metric-cell-sub">{html.escape(fourth_sub)}</div></div>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
-
-                top_cards = snap_df.head(3)
-                cards_html = []
-                for idx, (_, row) in enumerate(top_cards.iterrows()):
-                    p10_v = row.get("p10_vnd")
-                    p90_v = row.get("p90_vnd")
-                    band_str = (
-                        f"P10–P90: {ui_helpers.format_short_vnd(p10_v).replace(' VND', '')} – {ui_helpers.format_short_vnd(p90_v)}"
-                        if pd.notna(p10_v) and pd.notna(p90_v)
-                        else "P10–P90: Unavailable"
-                    )
-                    eng_str = f" · {float(row['engine_capacity']):.1f}L" if pd.notna(row.get("engine_capacity")) else ""
-                    specs_line = (
-                        f"{row['body_type']} · {row['transmission']} · {row['fuel_type']} · "
-                        f"{int(row['seats'])} seats{eng_str} · {int(row['train_rows']):,} ads"
-                    )
-                    pill_txt = (
-                        str(row["assessment"])
-                        if (has_asking and row.get("assessment"))
-                        else f"{int(row['train_rows']):,} ads"
-                    )
-                    rank_cls = " rec-rank-1" if idx == 0 else ""
-                    rank_lbl = f"#{idx + 1} CLOSEST" if has_asking else f"#{idx + 1} LIQUIDITY"
-                    cards_html.append(
-                        f'<div class="rec-card{rank_cls}">'
-                        f'  <div>'
-                        f'    <div class="rec-top-row">'
-                        f'      <span class="rec-rank-tag">{rank_lbl}</span>'
-                        f'      <span class="rec-fit-pill">{html.escape(pill_txt)}</span>'
-                        f'    </div>'
-                        f'    <div class="rec-title">{html.escape(str(row["nameplate"]))} ({int(year_val)})</div>'
-                        f'    <div class="rec-price">{ui_helpers.format_short_vnd(row["price_vnd"])}</div>'
-                        f'    <div class="rec-band">{html.escape(band_str)}</div>'
-                        f'  </div>'
-                        f'  <div class="rec-specs">{html.escape(specs_line)}</div>'
-                        f'</div>'
-                    )
-                st.markdown(f'<div class="rec-cards-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
-
-            # Stage 2: Horizontal Brand Lineup Price-Band Chart
-            with st.container(key=f"sv_reveal_s2_{seq}", border=True):
-                st.plotly_chart(
-                    charts.brand_models_comparison_figure(
-                        snap_df,
-                        brand_value.strip(),
-                        int(year_val),
-                        asking_vnd=committed_spec["price_vnd"],
-                    ),
-                    width="stretch",
-                )
-
-            # Stage 3: Full Lineup Price Schedule & 1-Click Single-Model Dossier Handoff
-            with st.container(key=f"sv_reveal_s3_{seq}", border=True):
-                st.markdown(
-                    f'<div class="panel-header">{html.escape(brand_value.strip())} ({int(year_val)}) Valuation Schedule</div>'
-                    f'<div class="panel-caption">Select any model below to open its full single-car dossier, diagnostics, and What-If sensitivity curves.</div>',
-                    unsafe_allow_html=True,
-                )
-                tbl_data: dict[str, object] = {
-                    "Model": snap_df["model"].astype(str),
-                    "Est. Price (VND)": pd.to_numeric(snap_df["price_vnd"], errors="coerce").astype("Int64"),
-                    "P10–P90": [
-                        f"{float(r['p10_vnd']) / 1e6:,.0f}–{float(r['p90_vnd']) / 1e6:,.0f}M"
-                        if pd.notna(r.get("p10_vnd")) and pd.notna(r.get("p90_vnd"))
-                        else "N/A"
-                        for _, r in snap_df.iterrows()
-                    ],
-                }
-                if has_asking:
-                    tbl_data["Status"] = snap_df["assessment"].astype(str)
-                tbl_data["Profile"] = [
-                    f"{r['body_type']} · "
-                    f"{'Auto' if str(r['transmission']) == 'Automatic' else ('MT' if str(r['transmission']) == 'Manual' else r['transmission'])} · "
-                    f"{'Gas' if str(r['fuel_type']) == 'Gasoline' else ('EV' if str(r['fuel_type']) == 'Electric' else r['fuel_type'])} · "
-                    f"{int(r['seats'])}s"
-                    for _, r in snap_df.iterrows()
-                ]
-                tbl_data["Ads"] = pd.to_numeric(snap_df["train_rows"], errors="coerce").astype("Int64")
-
-                tbl_df = pd.DataFrame(tbl_data)
-                st.dataframe(
-                    tbl_df,
-                    width="stretch",
-                    height=min(380, 42 + 35 * len(tbl_df)),
-                    hide_index=True,
-                    column_config={
-                        "Est. Price (VND)": st.column_config.NumberColumn(format="localized", alignment="right"),
-                        "Ads": st.column_config.NumberColumn(format="localized", alignment="right"),
-                    },
-                )
-
-                open_indices = list(range(len(snap_df)))
-                if st.session_state.get("sv_open_idx", 0) not in open_indices:
-                    st.session_state["sv_open_idx"] = 0
-
-                o1, o2 = st.columns([1.85, 1.0], gap="medium", vertical_alignment="bottom")
-                with o1:
-                    chosen_idx = st.selectbox(
-                        "Open a specific model in Single-Car Dossier",
-                        options=open_indices,
-                        key="sv_open_idx",
-                        format_func=lambda idx: (
-                            f"{snap_df.iloc[idx]['nameplate']} ({int(year_val)}) — "
-                            f"{ui_helpers.format_short_vnd(snap_df.iloc[idx]['price_vnd'])}"
-                        ),
-                    )
-                with o2:
-                    chosen_model = str(snap_df.iloc[int(chosen_idx)]["model"])
-                    st.button(
-                        "Open Single-Car Dossier →",
-                        key="sv_open_model_btn",
-                        type="secondary",
-                        width="stretch",
-                        on_click=_inspect_single_model_from_lineup,
-                        args=(chosen_model, catalog),
-                    )
-            return
-
-        # --- Branch B: Single Specific Model Dossier ---
         record = ui_helpers.build_record(
             brand_value,
             model_value,
@@ -2683,17 +2295,13 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             price_vnd=asking_val,
         )
         result = predictor.predict_one(record)
-        if just_evaluated:
-            time.sleep(0.18)
-            scan_slot.empty()
-
         train_count, seg_median = ui_helpers.lookup_segment_stats(catalog, brand_value, model_value)
         p10, p50, p90 = result.get("p10_vnd"), result.get("p50_vnd"), result.get("p90_vnd")
         width_ratio = ((p90 - p10) / result["price_vnd"]) if (p10 and p90 and result["price_vnd"]) else None
         assessment = result.get("assessment")
 
-        # --- Stage 1: Primary Valuation Dossier ---
-        with st.container(key=f"sv_reveal_s1_{seq}", border=True):
+        # --- 1. Primary Valuation Dossier ---
+        with st.container(border=True):
             if assessment is not None:
                 meta = ui_helpers.ASSESSMENT_META[assessment["label"]]
                 status_html = (
@@ -2764,8 +2372,8 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
             )
             st.plotly_chart(charts.price_band_figure(result, seg_median), width="stretch")
 
-        # --- Stage 2: Anomaly & Screening Diagnostics ---
-        with st.container(key=f"sv_reveal_s2_{seq}", border=True):
+        # --- 2. Anomaly & Screening Diagnostics ---
+        with st.container(border=True):
             st.markdown('<div class="panel-header">Anomaly &amp; Reliability Diagnostics</div>', unsafe_allow_html=True)
             if assessment is not None:
                 meta = ui_helpers.ASSESSMENT_META[assessment["label"]]
@@ -2804,8 +2412,8 @@ def _render_valuation_tab(predictor: Predictor, catalog: dict) -> None:
                         unsafe_allow_html=True,
                     )
 
-        # --- Stage 3: Analytical Drill-Down (Inline Tabs) ---
-        with st.container(key=f"sv_reveal_s3_{seq}", border=True):
+        # --- 3. Analytical Drill-Down (Inline Tabs) ---
+        with st.container(border=True):
             st.markdown('<div class="panel-header">Analytical Sensitivity &amp; Inference Trace</div>', unsafe_allow_html=True)
             trace = result.get("trace", {})
             record_json = json.dumps(record, sort_keys=True, ensure_ascii=False)

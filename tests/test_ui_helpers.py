@@ -235,39 +235,6 @@ class UiHelpersTests(unittest.TestCase):
             res_sort = ui_helpers.rank_budget_candidates(lineup, 400_000_000, 1_100_000_000, sort_by=sort_opt)
             self.assertEqual(len(res_sort["ranked"]), 3)
 
-    def test_score_brand_year_snapshot_parity_and_asking_assessment(self):
-        catalog = ui_helpers.load_catalog(self.bundle)
-        with mock.patch("pandas.read_csv", side_effect=AssertionError("must not read CSV")):
-            snap = ui_helpers.score_brand_year_snapshot(
-                self.predictor,
-                catalog,
-                "Toyota",
-                2020,
-                mileage_km=45_000,
-                location_province="Hà Nội",
-                price_vnd=600_000_000,
-            )
-        self.assertEqual(len(snap), 1)
-        row = snap.iloc[0]
-        one = self.predictor.predict_one({
-            "brand": "Toyota",
-            "model": "Camry",
-            "manufacture_year": 2020,
-            "mileage_km": 45_000,
-            "location_province": "Hà Nội",
-            "price_vnd": 600_000_000,
-        })
-        self.assertEqual(int(row["price_vnd"]), int(one["price_vnd"]))
-        self.assertEqual(int(row["p10_vnd"]), int(one["p10_vnd"]))
-        self.assertEqual(int(row["p90_vnd"]), int(one["p90_vnd"]))
-        self.assertEqual(row["assessment"], one["assessment"]["label"])
-
-        # Filtering by a non-matching body type returns an empty frame cleanly
-        empty_snap = ui_helpers.score_brand_year_snapshot(
-            self.predictor, catalog, "Toyota", 2020, body_type="Pickup"
-        )
-        self.assertTrue(empty_snap.empty)
-
 
 if __name__ == "__main__":
     unittest.main()
