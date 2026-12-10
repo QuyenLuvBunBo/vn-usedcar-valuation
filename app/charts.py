@@ -282,3 +282,132 @@ def horizontal_bar_figure(
         yaxis=dict(automargin=True),
     )
     return fig
+
+
+def budget_recommendations_figure(
+    df: pd.DataFrame,
+    budget_min_vnd: float,
+    budget_max_vnd: float,
+) -> go.Figure:
+    """Compare Top-10 recommended configurations' P10–P90 bands against the buyer budget."""
+    fig = go.Figure()
+    if df.empty:
+        return fig
+
+    top = df.head(10).iloc[::-1].reset_index(drop=True)
+    y_labels: list[str] = []
+    seen_labels: dict[str, int] = {}
+    for _, row in top.iterrows():
+        base = f"{row['model']} ({int(row['manufacture_year'])})"
+        count = seen_labels.get(base, 0) + 1
+        seen_labels[base] = count
+        y_labels.append(base if count == 1 else f"{base} #{count}")
+
+    b_lo_m = float(min(budget_min_vnd, budget_max_vnd)) / 1e6
+    b_hi_m = float(max(budget_min_vnd, budget_max_vnd)) / 1e6
+
+    xs: list[float] = [b_lo_m, b_hi_m]
+    band_x: list[float | None] = []
+    band_y: list[str | None] = []
+    has_any_band = False
+
+    est_m: list[float] = []
+    customdata: list[list[str]] = []
+    for lbl, (_, row) in zip(y_labels, top.iterrows()):
+        price_val = float(row["price_vnd"])
+        price_m = price_val / 1e6
+        est_m.append(price_m)
+        xs.append(price_m)
+
+        p10_val = row.get("p10_vnd")
+        p90_val = row.get("p90_vnd")
+        if p10_val is not None and p90_val is not None and pd.notna(p10_val) and pd.notna(p90_val):
+            has_any_band = True
+            p10_m = float(p10_val) / 1e6
+            p90_m = float(p90_val) / 1e6
+            xs.extend([p10_m, p90_m])
+            band_x.extend([p10_m, p90_m, None])
+            band_y.extend([lbl, lbl, None])
+            band_str = f"{format_vnd(p10_val)} .. {format_vnd(p90_val)}"
+        else:
+            band_str = "Unavailable"
+
+        customdata.append([
+            str(row.get("nameplate") or ""),
+            str(int(row["manufacture_year"])),
+            format_vnd(price_val),
+            band_str,
+            f"{float(row.get('fit_score') or 0):.1f}%",
+            str(row.get("match_tier") or ""),
+        ])
+
+    if has_any_band:
+        fig.add_trace(go.Scatter(
+            x=band_x,
+            y=band_y,
+            mode="lines",
+            line=dict(color="rgba(125, 23, 34, 0.28)", width=9),
+            name="Fair Band (P10–P90)",
+            hoverinfo="skip",
+        ))
+
+    fig.add_trace(go.Scatter(
+        x=est_m,
+        y=y_labels,
+        mode="markers",
+        marker=dict(symbol="diamond", size=10, color=_BURGUNDY, line=dict(color="#FFFFFF", width=1.1)),
+        name="Estimated Fair Price",
+        customdata=customdata,
+        hovertemplate=(
+            "<b>%{customdata[0]} (%{customdata[1]})</b><br>"
+            "Estimated: %{customdata[2]}<br>"
+            "P10–P90: %{customdata[3]}<br>"
+            "Fit Score: %{customdata[4]} · %{customdata[5]}<extra></extra>"
+        ),
+    ))
+
+    fig.add_vrect(
+        x0=b_lo_m,
+        x1=b_hi_m,
+        fillcolor="rgba(169, 134, 71, 0.13)",
+        line_width=0,
+        layer="below",
+    )
+    for bx in (b_lo_m, b_hi_m):
+        fig.add_vline(
+            x=bx,
+            line_dash="dash",
+            line_color=_GOLD,
+            line_width=1.4,
+        )
+
+    span = max(max(xs) - min(xs), 80.0)
+    pad = max(span * 0.14, 40.0)
+    x_range = [max(0.0, min(xs) - pad), max(xs) + pad]
+    b_mid_m = 0.5 * (b_lo_m + b_hi_m)
+
+    fig.add_annotation(
+        x=b_mid_m,
+        y=1.01,
+        xref="x",
+        yref="paper",
+        xanchor="center",
+        yanchor="bottom",
+        showarrow=False,
+        text=f"Target Budget ({b_lo_m:,.0f}M–{b_hi_m:,.0f}M)",
+        font=dict(size=11, color=_GOLD),
+    )
+
+    fig.update_layout(
+        title=dict(text="Top Configurations vs. Target Budget Window", font=_TITLE_FONT, y=0.97, yanchor="top"),
+        height=max(280, 70 + 30 * len(top)),
+        margin=dict(l=12, r=18, t=66, b=66),
+        font=_FONT,
+        hoverlabel=_HOVERLABEL,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        xaxis=dict(title="Price (Million VND)", range=x_range, showgrid=True, gridcolor=_GRID, zeroline=False),
+        yaxis=dict(automargin=True),
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="left", x=0, font=dict(size=11)),
+    )
+    return fig
