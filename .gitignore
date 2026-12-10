@@ -49,9 +49,11 @@ encoded/
 *_oof_rows.csv
 
 
-# Editor / OS
+# Editor / OS / local AI tooling
 .vscode/
 .idea/
+.agents/
+.claude/
 .DS_Store
 Thumbs.db
 
